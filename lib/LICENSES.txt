@@ -1,0 +1,2 @@
+A lib/ mappa harmadik féltől származó, nyílt forráskódú könyvtárakat tartalmaz (változatlanul, helyben szolgálva). A licencet minden fájl fejléce vagy a szerző csomagja tartalmazza.
+pdf-lib 1.17.1 (MIT) · JSZip 3.10.1 (MIT/GPL-3.0 kettős) · pdf.js 3.11 (Apache-2.0, pdf.min.js) és pdf.js 6.2 legacy (Apache-2.0, pdfjs/) · heic2any 0.0.4 (MIT) · UTIF 3.1 (MIT) · qrcode-generator 1.4.4 (MIT) · JsBarcode 3.11.6 (MIT) · jsQR 1.4 (Apache-2.0) · ag-psd 28 (MIT) · mammoth 1.8 (BSD-2-Clause) · docx (MIT) · SheetJS xlsx 0.18.5 (Apache-2.0)
