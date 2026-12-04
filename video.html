@@ -172,6 +172,7 @@ input[type=color]{width:100%;min-width:40px;height:34px;padding:2px;border:1px s
     <div class="row"><select id="asp"><option>16:9</option><option>9:16</option><option>1:1</option><option value="c" data-i="tCust"></option></select><input type="number" id="cw" min="64" max="3840" aria-label="px"><span>×</span><input type="number" id="ch" min="64" max="3840" aria-label="px"><button id="bSz" data-i="tOk"></button></div>
     <select id="pvq" aria-label="preview"></select>
     <div class="row"><button id="bSave" data-i="vSave"></button><button id="bOpen" data-i="vOpen"></button><button id="bNew" data-i="pNew"></button></div>
+    <small id="svS" class="mut"></small>
     <hr style="border:0;border-top:1px solid var(--b);width:100%"><b data-i="xT"></b>
     <input type="text" id="xn" maxlength="80" data-p="xnPh">
     <div class="row"><select id="xf" aria-label="format"><option value="mp4">MP4 (H.264)</option><option value="mov">MOV (H.264)</option><option value="webm">WebM (VP9)</option></select><select id="xq" aria-label="quality"></select><select id="xr" aria-label="resolution"></select></div>
@@ -275,7 +276,7 @@ let ab=false;
 function adCheck(){const d=document.createElement("div");d.className="adsbox ad-banner pub_300x250 adsbygoogle";d.style.cssText="position:absolute;left:-9999px;width:10px;height:10px";d.innerHTML="&nbsp;";document.body.appendChild(d);
  setTimeout(()=>{const c=getComputedStyle(d);ab=!d.offsetHeight||c.display==="none"||c.visibility==="hidden";d.remove();if(!ab)shut("#mAb")},150)}
 /* A funkciókat csak akkor tiltjuk adblock esetén, ha a felhasználó elfogadta a hirdetési sütit; a +10 token adblockerrel mindig tiltott. */
-function blocked(){if(ab&&st.get("consent")==="all"){open("#mAb");return true}return false}
+function blocked(){if(window.ADS_CONFIG&&ADS_CONFIG.enabled&&ab&&st.get("consent")==="all"){open("#mAb");return true}return false}
 setTimeout(adCheck,600);setInterval(adCheck,8000);
 function spend(n){sync();if(blocked())return false;
  if(SC){if(SC.b<n){open("#mTok");return false}SC.b-=n;saveSc()}else{if(tok<n){open("#mTok");return false}tok-=n;save()}
@@ -284,6 +285,7 @@ function addTok(n){sync();tok+=n;save();renderTok()}
 /* Jutalomhirdetés-szimulátor. Éles bekötés: AdMob/AdSense rewarded hívás, a jutalom callbackjében addTok(10). */
 function showRewardedAd(){
  if(ab){shut("#mTok");open("#mAb");return}
+ if(window.ADS_CONFIG&&ADS_CONFIG.enabled){shut("#mTok");if(!(window.CSAds&&CSAds.reward(()=>{addTok(10);toast(t("bonus"))},()=>toast(t("pFail")))))toast(t("pFail"));return}
  shut("#mTok");open("#mAd");let s=5;const c=$("#cnt"),b=$("#adClose");b.disabled=true;c.textContent=s;
  const iv=setInterval(()=>{s--;c.textContent=s;if(s<=0){clearInterval(iv);if(!ab){addTok(10);toast(t("bonus"))}else open("#mAb");b.disabled=false}},1000);
 }
@@ -327,7 +329,7 @@ $("#imB").onclick=async()=>{await impTok($("#imI").value);$("#imI").value=""};
 
 /* ===== Cookie consent ===== */
 /* Éles hirdetésekhez: itt töltsd be a Google CMP/AdSense scriptet (és a CSP-t bővítsd). Csak elfogadás után hívódik. */
-function enableAdsAfterConsent(){/* TODO: AdSense/AdMob script betöltése */}
+function enableAdsAfterConsent(){if(window.CSAds)CSAds.enable()}
 function consent(v){st.set("consent",v);$("#cookie").style.display="none";if(v==="all")enableAdsAfterConsent()}
 $("#cAcc").onclick=()=>consent("all");$("#cNec").onclick=()=>consent("necessary");
 $("#fCk").onclick=()=>$("#cookie").style.display="flex";
@@ -578,9 +580,9 @@ function mux(W,H,V,vdesc,A,acod,adesc,mt){
  if(A.length){let ex;
   if(acod==="opus"){let ch=2,pre=312,rate=48000,gain=0,map=0;const d=adesc;if(d&&d.length>=19&&d[0]===79){ch=d[9];pre=d[10]|d[11]<<8;rate=(d[12]|d[13]<<8|d[14]<<16|d[15]<<24)>>>0;gain=d[16]|d[17]<<8;map=d[18]}
    ex=bx("dOps",[0,ch],be(pre,2),be(rate),be(gain&65535,2),[map])}
-  else{const a=adesc&&adesc.length?[...adesc]:[0x11,0x90],dsi=[5,a.length,...a],dcd=[4,13+dsi.length,0x40,0x15,0,0,0,...be(0),...be(160000),...dsi],sl=[6,1,2];
+  else if(acod==="pcm")ex=new Uint8Array(0);else{const a=adesc&&adesc.length?[...adesc]:[0x11,0x90],dsi=[5,a.length,...a],dcd=[4,13+dsi.length,0x40,0x15,0,0,0,...be(0),...be(160000),...dsi],sl=[6,1,2];
    ex=fb("esds",[3,3+dcd.length+sl.length,0,0,0,...dcd,...sl])}
-  const ae=bx(acod==="opus"?"Opus":"mp4a",[0,0,0,0,0,0],[0,1],be(0),be(0),[0,2],[0,16],[0,0],[0,0],be(48000*65536),ex);
+  const ae=bx(acod==="opus"?"Opus":acod==="pcm"?"sowt":"mp4a",[0,0,0,0,0,0],[0,1],be(0),be(0),[0,2],[0,16],[0,0],[0,0],be(48000*65536),ex);
   tr.push(trak(2,0,AT,atot,ae,rle(ad),A.map(x=>x.d.length),ach,null));dm=Math.max(dm,Math.round(atot*1000/AT))}
  const mvhd=fb("mvhd",be(0),be(0),be(1000),be(dm),be(65536),[1,0],[0,0],be(0),be(0),MAT,new Array(24).fill(0),be(tr.length+1));
  return new Blob([ftyp,hdr,...parts,bx("moov",mvhd,...tr)],{type:mt})}
@@ -588,39 +590,59 @@ const once=(e,ev,ms)=>new Promise(r=>{let d=0;const f=()=>{if(d)return;d=1;e.rem
 async function seekEl(e,t2){for(let n=0;e.readyState<2&&n<600;n++)await sleep(10);const far=Math.abs(e.currentTime-t2)>.1;
  if(Math.abs(e.currentTime-t2)>1e-3){const p=once(e,"seeked",4000);e.currentTime=t2;await p;for(let n=0;e.readyState<2&&n<300;n++)await sleep(10);if(far&&e.requestVideoFrameCallback)await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};e.requestVideoFrameCallback(f);setTimeout(f,250)})}}
 async function mixAudio(dur){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,Math.max(1,Math.ceil(dur*48000)),48000),cache={};let any=false;
- for(const c of T.clips){if(c.k!=="a"||tk(c.tr).off)continue;const m=T.media[c.mid];if(!(c.mid in cache)){try{cache[c.mid]=await oc.decodeAudioData(await m.blob.arrayBuffer())}catch(e){cache[c.mid]=null}}
+ for(const c of T.clips){if(c.k!=="a"||tk(c.tr).off)continue;const m=T.media[c.mid];if(!(c.mid in cache)){cache[c.mid]=await decodeAud(oc,m.blob)}
   const b=cache[c.mid];if(!b)continue;const sn=oc.createBufferSource(),gn=oc.createGain();sn.buffer=b;const bv=tk(c.tr).vol*(c.vl??100)/100,fi=Math.min(c.fdi||0,c.dur),fo=Math.min(c.fdo||0,c.dur);gn.gain.setValueAtTime(0,0);gn.gain.setValueAtTime(fi>0?0:bv,c.start);if(fi>0)gn.gain.linearRampToValueAtTime(bv,c.start+fi);if(fo>0){gn.gain.setValueAtTime(bv,Math.max(c.start+fi,c.start+c.dur-fo));gn.gain.linearRampToValueAtTime(0,c.start+c.dur)}sn.connect(gn);gn.connect(oc.destination);sn.start(c.start,Math.min(c.in,Math.max(0,b.duration-.01)),c.dur);any=true}
  return any?oc.startRendering():null}
 const exMsg=(m,p)=>{$("#exT").textContent=m;if(p!=null)$("#exP").value=p};
 function exUI(r){$("#bExp").disabled=r;$("#bXStop").style.display=r?"":"none";$("#exP").style.display=r?"":"none"}
 /* MP4/MOV (H.264) bontó + WebCodecs dekóder: gyors, képkocka-pontos forrás az exporthoz */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function demux(blob){if(blob.size>7e8)return null;const buf=await blob.arrayBuffer(),dv=new DataView(buf),u=new Uint8Array(buf),ty=o=>String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]);
+async function demux(blob,kind){kind=kind||"vide";const rd=async(o,l)=>new Uint8Array(await blob.slice(o,o+l).arrayBuffer()),tot=blob.size;let pos=0,u=null;
+ while(pos+8<=tot){const h=await rd(pos,16),hv=new DataView(h.buffer);let sz=hv.getUint32(0),hl=8;const t=String.fromCharCode(h[4],h[5],h[6],h[7]);if(sz===1){sz=Number(hv.getBigUint64(8));hl=16}else if(sz===0)sz=tot-pos;if(sz<hl)return null;if(t==="moov"){if(sz>3e8)return null;u=await rd(pos,sz);break}pos+=sz}
+ if(!u)return null;const dv=new DataView(u.buffer),ty=o=>String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]);
  const kids=(o,e)=>{const r=[];while(o+8<=e){let sz=dv.getUint32(o),h=8;const t=ty(o+4);if(sz===1){sz=Number(dv.getBigUint64(o+8));h=16}else if(sz===0)sz=e-o;if(sz<h||o+sz>e)break;r.push({t,s:o+h,e:o+sz});o+=sz}return r},find=(b,t)=>b&&kids(b.s,b.e).find(k=>k.t===t);
- const moov=kids(0,buf.byteLength).find(k=>k.t==="moov");if(!moov)return null;
- for(const tr of kids(moov.s,moov.e).filter(k=>k.t==="trak")){const mdia=find(tr,"mdia"),hd=find(mdia,"hdlr");if(!hd||ty(hd.s+8)!=="vide")continue;
-  const mdhd=find(mdia,"mdhd"),ts=dv.getUint32(mdhd.s+(u[mdhd.s]?20:12)),stbl=find(find(mdia,"minf"),"stbl"),ent=kids(find(stbl,"stsd").s+8,find(stbl,"stsd").e)[0];
-  if(!ent||ent.t!=="avc1")return null;const avcc=kids(ent.s+78,ent.e).find(k=>k.t==="avcC");if(!avcc)return null;
-  const desc=u.slice(avcc.s,avcc.e),codec="avc1."+[1,2,3].map(i=>desc[i].toString(16).padStart(2,"0")).join(""),W=dv.getUint16(ent.s+24),H=dv.getUint16(ent.s+26);
-  const stts=find(stbl,"stts"),stsz=find(stbl,"stsz"),stsc=find(stbl,"stsc"),co=find(stbl,"stco")||find(stbl,"co64"),ctts=find(stbl,"ctts"),stss=find(stbl,"stss"),is64=co.t==="co64";
+ const moov=kids(0,u.length)[0];if(!moov)return null;
+ for(const tr of kids(moov.s,moov.e).filter(k=>k.t==="trak")){const mdia=find(tr,"mdia"),hd=find(mdia,"hdlr");if(!hd||ty(hd.s+8)!==kind)continue;
+  const mdhd=find(mdia,"mdhd"),ts=dv.getUint32(mdhd.s+(u[mdhd.s]?20:12)),stbl=find(find(mdia,"minf"),"stbl"),sd=find(stbl,"stsd"),ent=kids(sd.s+8,sd.e)[0];if(!ent)return null;
+  let codec,desc,W=0,H=0,sr=0,ch=0;
+  if(kind==="vide"){W=dv.getUint16(ent.s+24);H=dv.getUint16(ent.s+26);
+   if(ent.t==="avc1"){const b=kids(ent.s+78,ent.e).find(k=>k.t==="avcC");if(!b)return null;desc=u.slice(b.s,b.e);codec="avc1."+[1,2,3].map(i=>desc[i].toString(16).padStart(2,"0")).join("")}
+   else if(ent.t==="hvc1"||ent.t==="hev1"){const b=kids(ent.s+78,ent.e).find(k=>k.t==="hvcC");if(!b)return null;desc=u.slice(b.s,b.e);let cf=((desc[2]<<24)|(desc[3]<<16)|(desc[4]<<8)|desc[5])>>>0,rv=0;for(let q=0;q<32;q++)if(cf&(1<<q))rv|=(1<<(31-q));rv>>>=0;
+    const cs=[...desc.slice(6,12)];while(cs.length>1&&cs[cs.length-1]===0)cs.pop();codec=ent.t+"."+["","A","B","C"][desc[1]>>6]+(desc[1]&31)+"."+rv.toString(16)+"."+(((desc[1]>>5)&1)?"H":"L")+desc[12]+"."+cs.map(x=>x.toString(16).toUpperCase()).join(".")}
+   else return null}
+  else{if(ent.t!=="mp4a")return null;ch=dv.getUint16(ent.s+16);sr=dv.getUint32(ent.s+24)>>>16;const av=dv.getUint16(ent.s+8);if(av>1)return null;const hs=28+(av?16:0),ks=kids(ent.s+hs,ent.e);let es=ks.find(k=>k.t==="esds");if(!es){const wv=ks.find(k=>k.t==="wave");if(wv)es=find(wv,"esds")}if(!es)return null;
+   let o=es.s+4,asc=null;const rl=()=>{let l=0,c;do{c=u[o++];l=(l<<7)|(c&127)}while(c&128);return l};
+   if(u[o]===3){o++;rl();o+=3;if(u[o]===4){o++;rl();o+=13;if(u[o]===5){o++;const l=rl();asc=u.slice(o,o+l)}}}
+   if(!asc||!asc.length)return null;desc=asc;codec="mp4a.40."+(asc[0]>>3)}
+  const stts=find(stbl,"stts"),stsz=find(stbl,"stsz"),stsc=find(stbl,"stsc"),co=find(stbl,"stco")||find(stbl,"co64"),ctts=find(stbl,"ctts"),stss=find(stbl,"stss");if(!stts||!stsz||!stsc||!co)return null;const is64=co.t==="co64";
   const N=dv.getUint32(stsz.s+8),fx=dv.getUint32(stsz.s+4),off=new Array(N),sz=new Array(N),nch=dv.getUint32(co.s+4),nsc=dv.getUint32(stsc.s+4),sO=stsc.s+8;let si=0;
   for(let c=0;c<nch&&si<N;c++){let k=nsc-1;while(k>0&&dv.getUint32(sO+k*12)>c+1)k--;const spc=dv.getUint32(sO+k*12+4);let o=is64?Number(dv.getBigUint64(co.s+8+c*8)):dv.getUint32(co.s+8+c*4);for(let j=0;j<spc&&si<N;j++){off[si]=o;sz[si]=fx||dv.getUint32(stsz.s+12+si*4);o+=sz[si];si++}}
-  if(si<N)return null;const cts=new Float64Array(N);{let i=0,t=0;const n=dv.getUint32(stts.s+4);for(let e=0;e<n;e++){const c=dv.getUint32(stts.s+8+e*8),d=dv.getUint32(stts.s+12+e*8);for(let j=0;j<c&&i<N;j++){cts[i++]=t;t+=d}}}
+  if(si<N||!N)return null;const cts=new Float64Array(N);{let i=0,t=0;const n=dv.getUint32(stts.s+4);for(let e=0;e<n;e++){const c=dv.getUint32(stts.s+8+e*8),d=dv.getUint32(stts.s+12+e*8);for(let j=0;j<c&&i<N;j++){cts[i++]=t;t+=d}}}
   if(ctts){let i=0;const n=dv.getUint32(ctts.s+4);for(let e=0;e<n;e++){const c=dv.getUint32(ctts.s+8+e*8),d=dv.getInt32(ctts.s+12+e*8);for(let j=0;j<c&&i<N;j++)cts[i++]+=d}}
   let mt=0;const el=find(find(tr,"edts"),"elst");if(el&&dv.getUint32(el.s+4)>0)mt=u[el.s]?Number(dv.getBigInt64(el.s+16)):dv.getInt32(el.s+12);if(mt<0)mt=0;
   const pts=new Float64Array(N),key=new Uint8Array(N),kf=[];for(let i=0;i<N;i++)pts[i]=(cts[i]-mt)/ts;
-  if(stss){const n=dv.getUint32(stss.s+4);for(let e=0;e<n;e++){const i=dv.getUint32(stss.s+8+e*4)-1;if(i>=0&&i<N){key[i]=1}}}else key.fill(1);for(let i=0;i<N;i++)if(key[i])kf.push(i);if(!kf.length||!key[0])return null;
+  if(stss&&kind==="vide"){const n=dv.getUint32(stss.s+4);for(let e=0;e<n;e++){const i=dv.getUint32(stss.s+8+e*4)-1;if(i>=0&&i<N)key[i]=1}}else key.fill(1);for(let i=0;i<N;i++)if(key[i])kf.push(i);if(!kf.length||!key[0])return null;
   const tk2=find(tr,"tkhd"),mo=tk2.s+(u[tk2.s]?52:40);let rot=Math.round(Math.atan2(dv.getInt32(mo+4),dv.getInt32(mo))*180/Math.PI);rot=((rot%360)+360)%360;
-  return{u,off,sz,key,kf,pts,N,codec,desc,w:W,h:H,rot}}
+  return{blob,off,sz,key,kf,pts,N,codec,desc,w:W,h:H,rot,sr,ch,win:null}}
  return null}
-async function demuxOk(blob){try{const d=await demux(blob);if(!d)return null;const c=await VideoDecoder.isConfigSupported({codec:d.codec,description:d.desc,codedWidth:d.w,codedHeight:d.h});return c.supported?d:null}catch(e){return null}}
+async function sampleBytes(d,i){const o=d.off[i],l=d.sz[i],w=d.win;if(w&&o>=w.o&&o+l<=w.o+w.b.length)return w.b.subarray(o-w.o,o-w.o+l);
+ const b=new Uint8Array(await d.blob.slice(o,Math.min(d.blob.size,o+Math.max(l,8<<20))).arrayBuffer());d.win={o,b};return b.subarray(0,l)}
+async function demuxOk(blob){try{const d=await demux(blob,"vide");if(!d)return null;const c=await VideoDecoder.isConfigSupported({codec:d.codec,description:d.desc,codedWidth:d.w,codedHeight:d.h});return c.supported?d:null}catch(e){return null}}
+async function decodeAud(oc,blob){
+ try{return await oc.decodeAudioData(await blob.arrayBuffer())}catch(e){}
+ try{if(!window.AudioDecoder)return null;const a=await demux(blob,"soun");if(!a)return null;const cfg={codec:a.codec,sampleRate:a.sr,numberOfChannels:a.ch,description:a.desc};if(!(await AudioDecoder.isConfigSupported(cfg)).supported)return null;
+  const P=[];for(let c=0;c<a.ch;c++)P.push([]);let tot=0,derr=null;
+  const dec=new AudioDecoder({output:ad=>{for(let c=0;c<a.ch;c++){const f=new Float32Array(ad.numberOfFrames);ad.copyTo(f,{planeIndex:c,format:"f32-planar"});P[c].push(f)}tot+=ad.numberOfFrames;ad.close()},error:e=>{derr=e}});dec.configure(cfg);
+  for(let i=0;i<a.N&&!derr;i++){dec.decode(new EncodedAudioChunk({type:"key",timestamp:Math.round(a.pts[i]*1e6),data:await sampleBytes(a,i)}));if(dec.decodeQueueSize>40)await sleep(2)}
+  await dec.flush();dec.close();if(derr||!tot)return null;const skip=Math.min(tot-1,Math.round(Math.max(0,-a.pts[0])*a.sr)),n=tot-skip,b=oc.createBuffer(a.ch,n,a.sr);
+  for(let c=0;c<a.ch;c++){const o=new Float32Array(tot);let k=0;for(const f of P[c]){o.set(f,k);k+=f.length}b.copyToChannel(o.subarray(skip),c)}return b}catch(e){console.error(e);return null}}
 const mkDec=d=>({d,q:[],cur:null,next:0,eof:false,err:null,dec:null,wake:null});
 function clearDec(st){st.q.forEach(f=>f.close());st.q=[];if(st.cur){st.cur.close();st.cur=null}}
 function closeDec(st){clearDec(st);try{if(st.dec&&st.dec.state!=="closed")st.dec.close()}catch(e){}}
 function resetDec(st,s){closeDec(st);st.err=null;st.eof=false;st.dec=new VideoDecoder({output:f=>{st.q.push(f);if(st.wake)st.wake()},error:e=>{st.err=e;if(st.wake)st.wake()}});
  st.dec.configure({codec:st.d.codec,description:st.d.desc,codedWidth:st.d.w,codedHeight:st.d.h});let k=st.d.kf[0];for(const i of st.d.kf){if(st.d.pts[i]<=s+1e-4)k=i;else break}st.next=k;st.at=s}
 async function feedDec(st){const d=st.d;if(st.next>=d.N){if(!st.eof){await st.dec.flush();st.eof=true}return}
- const end=Math.min(d.N,st.next+6);for(;st.next<end;st.next++){const i=st.next;st.dec.decode(new EncodedVideoChunk({type:d.key[i]?"key":"delta",timestamp:Math.round(d.pts[i]*1e6),data:d.u.subarray(d.off[i],d.off[i]+d.sz[i])}))}
+ const end=Math.min(d.N,st.next+6);for(;st.next<end;st.next++){const i=st.next,data=await sampleBytes(d,i);st.dec.decode(new EncodedVideoChunk({type:d.key[i]?"key":"delta",timestamp:Math.round(d.pts[i]*1e6),data}))}
  await new Promise(r=>{let x=0;const f=()=>{if(!x){x=1;st.wake=null;r()}};st.wake=f;setTimeout(f,40)});while(st.dec&&st.dec.decodeQueueSize>24)await sleep(2)}
 async function getFrame(st,s){const us=s*1e6+200;
  if(!st.dec||st.dec.state==="closed"||s<st.at-1e-3||s>st.at+3)resetDec(st,s);st.at=s;
@@ -632,21 +654,23 @@ async function getFrame(st,s){const us=s*1e6+200;
  throw new Error("dec")}
 
 async function renderWC(XF,W,H,FPS,bps){
- const vcfg={codec:W*H>2088960?"avc1.640033":"avc1.640028",width:W,height:H,bitrate:bps,framerate:FPS,latencyMode:"realtime",avc:{format:"avc"}};
- try{if(!(await VideoEncoder.isConfigSupported(vcfg)).supported)return null}catch(e){return null}
+ const lv=W*H>2088960?"33":"28";let vcfg=null;
+ for(const cd of["avc1.6400"+lv,"avc1.4D00"+lv,"avc1.4200"+lv]){for(const hw of["no-preference","prefer-software"]){const c={codec:cd,width:W,height:H,bitrate:bps,framerate:FPS,latencyMode:"realtime",avc:{format:"avc"},hardwareAcceleration:hw};try{if((await VideoEncoder.isConfigSupported(c)).supported){vcfg=c;break}}catch(e){}}if(vcfg)break}
+ if(!vcfg){T.why="H.264 encoder";return null}
  const dur=T.dur,nF=Math.max(1,Math.round(dur*FPS));let err=null,vdesc=null,adesc=null,acod=null,aenc=null;const V=[],A=[];
  const venc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);V.push({d,ts:c.timestamp,key:c.type==="key"});if(m&&m.decoderConfig&&m.decoderConfig.description&&!vdesc)vdesc=u8(m.decoderConfig.description).slice()},error:e=>err=e});
  venc.configure(vcfg);exMsg(t("xAud"),0);
- let mix=null;try{mix=await mixAudio(dur)}catch(e){console.error(e)}
- if(mix&&window.AudioEncoder&&window.AudioData){for(const cd of["mp4a.40.2","opus"]){const cfg={codec:cd,sampleRate:48000,numberOfChannels:2,bitrate:160000};
-  try{if((await AudioEncoder.isConfigSupported(cfg)).supported){acod=cd==="opus"?"opus":"aac";aenc=new AudioEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);A.push({d,ts:c.timestamp,du:c.duration||0});if(m&&m.decoderConfig&&m.decoderConfig.description&&!adesc)adesc=u8(m.decoderConfig.description).slice()},error:e=>err=e});aenc.configure(cfg);break}}catch(e){}}}
- if(aenc){const L0=mix.getChannelData(0),R0=mix.numberOfChannels>1?mix.getChannelData(1):L0,N=mix.length,B=4800;
-  for(let o=0;o<N&&!T.xAbort;o+=B){const n=Math.min(B,N-o),buf=new Float32Array(n*2);buf.set(L0.subarray(o,o+n),0);buf.set(R0.subarray(o,o+n),n);
-   const ad=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data:buf});aenc.encode(ad);ad.close();
-   while(aenc.encodeQueueSize>20)await new Promise(r=>setTimeout(r,5))}
-  if(!T.xAbort)await aenc.flush()}
- const hasA=T.clips.some(c=>c.k==="a"&&!tk(c.tr).off);
- if(hasA&&(!mix||!aenc)){try{venc.close()}catch(e){}return null}
+ const hasA=T.clips.some(c=>c.k==="a"&&!tk(c.tr).off);let mix=null;if(hasA){try{mix=await mixAudio(dur)}catch(e){console.error(e)}if(!mix)T.warn=t("xWa")}
+ if(mix){
+  if(window.AudioEncoder&&window.AudioData){const mac=/Macintosh|iPhone|iPad/.test(navigator.userAgent);for(const cd of(XF==="mp4"&&!mac?["mp4a.40.2","opus"]:["mp4a.40.2"])){const cfg={codec:cd,sampleRate:48000,numberOfChannels:2,bitrate:160000};
+   try{if((await AudioEncoder.isConfigSupported(cfg)).supported){acod=cd==="opus"?"opus":"aac";aenc=new AudioEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);A.push({d,ts:c.timestamp,du:c.duration||0});if(m&&m.decoderConfig&&m.decoderConfig.description&&!adesc)adesc=u8(m.decoderConfig.description).slice()},error:e=>err=e});aenc.configure(cfg);break}}catch(e){}}}
+  const L0=mix.getChannelData(0),R0=mix.numberOfChannels>1?mix.getChannelData(1):L0,N=mix.length;
+  if(aenc){const B=4800;for(let o=0;o<N&&!T.xAbort;o+=B){const n=Math.min(B,N-o),buf=new Float32Array(n*2);buf.set(L0.subarray(o,o+n),0);buf.set(R0.subarray(o,o+n),n);
+    const ad=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data:buf});aenc.encode(ad);ad.close();
+    while(aenc.encodeQueueSize>20)await new Promise(r=>setTimeout(r,5))}
+   if(!T.xAbort)await aenc.flush()}
+  else{acod="pcm";const B=1024,cp=x=>Math.max(-32768,Math.min(32767,Math.round(x*32767)));for(let o=0;o<N;o+=B){const n=Math.min(B,N-o),d=new Uint8Array(n*4),dv=new DataView(d.buffer);for(let k=0;k<n;k++){dv.setInt16(k*4,cp(L0[o+k]),true);dv.setInt16(k*4+2,cp(R0[o+k]),true)}A.push({d,ts:Math.round(o/48000*1e6),du:Math.round(n/48000*1e6)})}}}
+ 
  const xc=document.createElement("canvas");xc.width=W;xc.height=H;const xg=xc.getContext("2d"),xel={};
  const key=c=>c.mid+"|"+c.tr,getEl=c=>{const q=key(c);if(!xel[q]){const e=document.createElement("video");e.muted=true;e.preload="auto";e.playsInline=true;e.src=T.media[c.mid].url;xel[q]=e}return xel[q]};
  const dst={},DMX={};if(window.VideoDecoder&&window.EncodedVideoChunk){for(const c of T.clips){if(c.k!=="v"||tk(c.tr).off)continue;const q=key(c);if(q in dst)continue;dst[q]=null;if(!(c.mid in DMX)){exMsg(t("xPrep"),0);DMX[c.mid]=await demuxOk(T.media[c.mid].blob)}if(DMX[c.mid])dst[q]=mkDec(DMX[c.mid])}}
@@ -675,19 +699,19 @@ async function exportRT(XF,bps){
   await new Promise(r=>{const iv=setInterval(()=>{exMsg(t("xFr").replace("{n}",Math.round(T.t/T.dur*100)),T.t/T.dur*100);if(!T.play){clearInterval(iv);r()}},200)});
   await new Promise(r=>setTimeout(r,300));rec.stop();await done}finally{if(ac)gM.connect(ac.destination)}
  if(T.xAbort)return null;const mp=mime.includes("mp4");
- return{b:new Blob(chunks,{type:mp&&XF==="mov"?"video/quicktime":mime.split(";")[0]}),e:mp?(XF==="mov"?"mov":"mp4"):"webm"}}
+ return{b:new Blob(chunks,{type:mime.split(";")[0]}),e:mp?"mp4":"webm"}}
 const ev2=n=>Math.max(2,Math.round(n/2)*2);
 async function exportV(){
  if(!T.clips.length||T.busy||blocked())return;if(bal()<COST.vid){open("#mTok");return}
  const XF=$("#xf").value,q=+$("#xq").value,rs=+$("#xr").value,sc=rs?Math.min(1,rs/Math.min(T.W,T.H)):1,W=ev2(T.W*sc),H=ev2(T.H*sc),bps=Math.round(W*H*[3,5.5,9][q]);
- T.busy=true;T.xAbort=false;stop();exUI(true);exMsg(t("xPrep"),0);applyCv();let blob=null,ext="";
- try{if(XF!=="webm"&&window.VideoEncoder&&window.VideoFrame){const r=await renderWC(XF,W,H,30,bps);if(r){blob=r;ext=XF}}
-  if(!blob&&!T.xAbort){const r=await exportRT(XF,bps);if(r){blob=r.b;ext=r.e}}}
+ T.busy=true;T.xAbort=false;stop();exUI(true);exMsg(t("xPrep"),0);applyCv();T.why="";T.warn="";let blob=null,ext="",how="";
+ try{if(XF!=="webm"&&window.VideoEncoder&&window.VideoFrame){try{const r=await renderWC(XF,W,H,30,bps);if(r){blob=r;ext=XF;how="WebCodecs"}}catch(e){console.error(e);if(T.xAbort)throw e;T.why=String(e&&e.message||e)}}
+  if(!blob&&!T.xAbort){exMsg(t("xFb")+(T.why?" ("+T.why+")":""),0);const r=await exportRT(XF,bps);if(r){blob=r.b;ext=r.e;how="MediaRecorder"+(T.why?" ("+T.why+")":"")+(XF==="mov"?" (MOV→MP4)":"")}}}
  catch(e){console.error(e);if(!T.xAbort)toast(t("pFail"))}
  T.busy=false;applyCv();T.t=0;exUI(false);
  if(T.xAbort){exMsg(t("xStopped"),0);return}
  if(!blob){exMsg("",0);return}
- exMsg(t("xDone"),100);if(spend(COST.vid))dl(blob,(fname($("#xn").value)||fname($("#pn").value)||"video")+"."+ext)}
+ exMsg(t("xDone")+" – "+how+(T.warn?" ⚠ "+T.warn:""),100);if(spend(COST.vid))dl(blob,(fname($("#xn").value)||fname($("#pn").value)||"video")+"."+ext)}
 
 /* ---- hordozható projekt (.cproj = ZIP: project.json + nyers média) ---- */
 const safe=n=>n.replace(/[^\w.\-]+/g,"_").slice(-60);
@@ -764,32 +788,34 @@ es:{dkM:"Medios",dkP:"Propiedades",dkE:"Render / Exportar",lbAdd:"+ Añadir medi
 for(const l in NZ)Object.assign(L[l],NZ[l]);
 const NA={en:{aTit:"🔊 Audio",aVol:"Volume %",aFi:"Fade in (s)",aFo:"Fade out (s)"},hu:{aTit:"🔊 Hang",aVol:"Hangerő %",aFi:"Felerősödés (mp)",aFo:"Elhalkulás (mp)"},de:{aTit:"🔊 Ton",aVol:"Lautstärke %",aFi:"Einblenden (s)",aFo:"Ausblenden (s)"},fr:{aTit:"🔊 Audio",aVol:"Volume %",aFi:"Fondu entrant (s)",aFo:"Fondu sortant (s)"},es:{aTit:"🔊 Audio",aVol:"Volumen %",aFi:"Fundido de entrada (s)",aFo:"Fundido de salida (s)"}};
 for(const l in NA)Object.assign(L[l],NA[l]);
-const PX={en:["\n\nVideo editor: your project (clips, imported media files, layout) is saved automatically in your browser's local database (IndexedDB), so it is still there when you switch pages. It never leaves your device; “New project” or clearing your browser data deletes it (needed for the function you use, Art. 6(1)(f) GDPR). Rendering runs entirely in your browser."," The video editor also keeps your project in local browser storage."],
-hu:["\n\nVideóvágó: a projekted (klipek, importált médiafájlok, elrendezés) automatikusan a böngésződ helyi adatbázisában (IndexedDB) mentődik, hogy oldalváltáskor se vesszen el. Nem hagyja el az eszközödet; az „Új projekt” vagy a böngészőadatok törlése eltávolítja (a használt funkcióhoz szükséges, GDPR 6. cikk (1) f)). A renderelés teljesen a böngésződben fut."," A videóvágó a projektedet is helyi böngészőtárban tartja."],
-de:["\n\nVideoeditor: Dein Projekt (Clips, importierte Mediendateien, Anordnung) wird automatisch in der lokalen Datenbank deines Browsers (IndexedDB) gespeichert, damit es beim Seitenwechsel erhalten bleibt. Es verlässt dein Gerät nie; „Neues Projekt“ oder das Löschen der Browserdaten entfernt es (für die genutzte Funktion erforderlich, Art. 6 Abs. 1 lit. f DSGVO). Das Rendern läuft vollständig in deinem Browser."," Der Videoeditor speichert dein Projekt zudem im lokalen Browserspeicher."],
-fr:["\n\nÉditeur vidéo : votre projet (clips, fichiers médias importés, disposition) est enregistré automatiquement dans la base locale de votre navigateur (IndexedDB) pour qu'il subsiste en changeant de page. Il ne quitte jamais votre appareil ; « Nouveau projet » ou l'effacement des données du navigateur le supprime (nécessaire à la fonction utilisée, art. 6.1.f RGPD). Le rendu s'exécute entièrement dans votre navigateur."," L'éditeur vidéo conserve aussi votre projet dans le stockage local du navigateur."],
-es:["\n\nEditor de vídeo: tu proyecto (clips, archivos importados, disposición) se guarda automáticamente en la base de datos local de tu navegador (IndexedDB) para que siga ahí al cambiar de página. Nunca sale de tu dispositivo; «Proyecto nuevo» o borrar los datos del navegador lo elimina (necesario para la función utilizada, art. 6.1.f RGPD). El renderizado se ejecuta por completo en tu navegador."," El editor de vídeo también guarda tu proyecto en el almacenamiento local del navegador."]};
+const NB={en:{xFb:"Fallback mode (real-time, lower quality)",xWa:"audio could not be processed",svAt:"Saved locally:"},hu:{xFb:"Tartalék mód (valós idejű, gyengébb minőség)",xWa:"a hang nem dolgozható fel",svAt:"Helyben mentve:"},de:{xFb:"Ersatzmodus (Echtzeit, geringere Qualität)",xWa:"Ton nicht verarbeitbar",svAt:"Lokal gespeichert:"},fr:{xFb:"Mode de secours (temps réel, qualité moindre)",xWa:"audio non traitable",svAt:"Enregistré localement :"},es:{xFb:"Modo alternativo (tiempo real, menor calidad)",xWa:"no se pudo procesar el audio",svAt:"Guardado localmente:"}};
+for(const l in NB)Object.assign(L[l],NB[l]);
+const PX={en:["\n\nVideo editor: your project (clips, imported media files, layout) is saved automatically in your browser's local database (IndexedDB), so it is still there when you switch pages. It never leaves your device; “New project” or clearing your browser data deletes it (needed for the function you use, Art. 6(1)(f) GDPR). Rendering runs entirely in your browser. Advertising: ads are loaded only if the operator has enabled them AND you choose “Accept all”; then Google (AdSense/AdMob) processes your IP address and ad identifiers as an independent controller. Without your consent no connection to Google is made."," The video editor also keeps your project in local browser storage."],
+hu:["\n\nVideóvágó: a projekted (klipek, importált médiafájlok, elrendezés) automatikusan a böngésződ helyi adatbázisában (IndexedDB) mentődik, hogy oldalváltáskor se vesszen el. Nem hagyja el az eszközödet; az „Új projekt” vagy a böngészőadatok törlése eltávolítja (a használt funkcióhoz szükséges, GDPR 6. cikk (1) f)). A renderelés teljesen a böngésződben fut. Hirdetések: csak akkor töltődnek be, ha az üzemeltető bekapcsolta ÉS te a „Mindet elfogadom” gombot választod; ekkor a Google (AdSense/AdMob) önálló adatkezelőként kezeli az IP-címedet és a hirdetési azonosítókat. Hozzájárulásod nélkül nem jön létre kapcsolat a Google felé."," A videóvágó a projektedet is helyi böngészőtárban tartja."],
+de:["\n\nVideoeditor: Dein Projekt (Clips, importierte Mediendateien, Anordnung) wird automatisch in der lokalen Datenbank deines Browsers (IndexedDB) gespeichert, damit es beim Seitenwechsel erhalten bleibt. Es verlässt dein Gerät nie; „Neues Projekt“ oder das Löschen der Browserdaten entfernt es (für die genutzte Funktion erforderlich, Art. 6 Abs. 1 lit. f DSGVO). Das Rendern läuft vollständig in deinem Browser. Werbung: Anzeigen werden nur geladen, wenn der Betreiber sie aktiviert hat UND du „Alle akzeptieren“ wählst; dann verarbeitet Google (AdSense/AdMob) deine IP-Adresse und Werbe-IDs als eigenständiger Verantwortlicher. Ohne deine Einwilligung wird keine Verbindung zu Google aufgebaut."," Der Videoeditor speichert dein Projekt zudem im lokalen Browserspeicher."],
+fr:["\n\nÉditeur vidéo : votre projet (clips, fichiers médias importés, disposition) est enregistré automatiquement dans la base locale de votre navigateur (IndexedDB) pour qu'il subsiste en changeant de page. Il ne quitte jamais votre appareil ; « Nouveau projet » ou l'effacement des données du navigateur le supprime (nécessaire à la fonction utilisée, art. 6.1.f RGPD). Le rendu s'exécute entièrement dans votre navigateur. Publicité : les annonces ne sont chargées que si l'exploitant les a activées ET que vous choisissez « Tout accepter » ; Google (AdSense/AdMob) traite alors votre adresse IP et vos identifiants publicitaires en tant que responsable distinct. Sans votre consentement, aucune connexion à Google n'est établie."," L'éditeur vidéo conserve aussi votre projet dans le stockage local du navigateur."],
+es:["\n\nEditor de vídeo: tu proyecto (clips, archivos importados, disposición) se guarda automáticamente en la base de datos local de tu navegador (IndexedDB) para que siga ahí al cambiar de página. Nunca sale de tu dispositivo; «Proyecto nuevo» o borrar los datos del navegador lo elimina (necesario para la función utilizada, art. 6.1.f RGPD). El renderizado se ejecuta por completo en tu navegador. Publicidad: los anuncios solo se cargan si el operador los ha activado Y eliges «Aceptar todo»; entonces Google (AdSense/AdMob) trata tu IP y los identificadores publicitarios como responsable independiente. Sin tu consentimiento no se establece ninguna conexión con Google."," El editor de vídeo también guarda tu proyecto en el almacenamiento local del navegador."]};
 for(const l in PX){L[l].privT+=PX[l][0];L[l].cTxt+=PX[l][1]}
 function buildOpts(){const f=(id,vals,tx)=>{const e=$(id),v=e.value;e.innerHTML="";tx.split("|").forEach((x,i)=>{const o=document.createElement("option");o.value=vals[i];o.textContent=x;e.append(o)});if(v&&vals.includes(v))e.value=v;else e.value=vals[id==="#xq"?1:0]};
  f("#xq",["0","1","2"],t("xQo"));f("#xr",["0","1080","720"],t("xRo"));f("#pvq",["a","f","h"],t("pvO"))}
 /* automatikus mentés (IndexedDB, csak helyben) */
-const DB={db:null,open(){return new Promise(ok=>{try{const r=indexedDB.open("cs-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{DB.db=r.result;ok(true)};r.onerror=r.onblocked=()=>ok(false)}catch(e){ok(false)}})},
+const DB={db:null,open(){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=1;ok0(v)}};setTimeout(()=>ok(false),4000);try{const r=indexedDB.open("cs-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{DB.db=r.result;ok(true)};r.onerror=r.onblocked=()=>ok(false)}catch(e){ok(false)}})},
  op(m,f){return new Promise(ok=>{try{const q=f(DB.db.transaction("kv",m).objectStore("kv"));q.onsuccess=()=>ok(q.result===undefined?0:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})},
  get(k){return DB.op("readonly",s2=>s2.get(k))},set(k,v){return DB.op("readwrite",s2=>s2.put(v,k))},del(k){return DB.op("readwrite",s2=>s2.delete(k))},clr(){return DB.op("readwrite",s2=>s2.clear())}};
 let pt=0,ready=false,perr=false;const saved=new Set();
 function persist(){if(!ready||!DB.db)return;clearTimeout(pt);pt=setTimeout(doPersist,800)}
 async function doPersist(){try{for(const id of Object.keys(T.media)){if(saved.has(id))continue;const m=T.media[id],r=await DB.set("m:"+id,{name:m.name,type:m.type,blob:m.blob,dur:m.dur});if(r===null){if(!perr){perr=true;toast(t("pFail"))}}else saved.add(id)}
  for(const id of[...saved])if(!T.media[id]){await DB.del("m:"+id);saved.delete(id)}
- await DB.set("proj",{snap:hSnap(),name:$("#pn").value,ml:Object.keys(T.media),pps:T.pps})}catch(e){}}
+ const r2=await DB.set("proj",{snap:hSnap(),name:$("#pn").value,ml:Object.keys(T.media),pps:T.pps});$("#svS").textContent=r2===null?t("pFail"):t("svAt")+" "+new Date().toLocaleTimeString()}catch(e){$("#svS").textContent=t("pFail")+": "+(e&&e.message||e)}}
 async function flushNow(){clearTimeout(pt);if(ready&&DB.db)await doPersist()}
 addEventListener("pagehide",()=>{if(ready){clearTimeout(pt);doPersist()}});document.addEventListener("visibilitychange",()=>{if(document.hidden&&ready){clearTimeout(pt);doPersist()}});
 async function autoLoad(){if(!await DB.open()){ready=true;return}
- let bad=false;try{const p=await DB.get("proj");if(p&&p.snap){ensureAC();let mx=0;
+ let bad=false,le="",pr=null;try{const p=await DB.get("proj");pr=p;if(p&&p.snap){ensureAC();let mx=0;
   for(const id of p.ml||[]){const r=await DB.get("m:"+id);if(!r||!r.blob){bad=true;continue}const m=await mkMedia(r.blob,r.name,r.type,id,r.dur);if(m)saved.add(id);else bad=true;mx=Math.max(mx,+id.slice(1)||0)}
   (p.snap.match(/"[cgm](\d+)"/g)||[]).forEach(x=>{mx=Math.max(mx,+x.replace(/\D/g,""))});uid=Math.max(uid,mx);
   restore(JSON.parse(p.snap));$("#pn").value=p.name||"";if(p.pps){T.pps=cl(p.pps,10,200);$("#zT").value=T.pps}
-  H.u=[];H.r=[];hBtn();buildTL();if(T.clips.length)toast(t("rest"))}}catch(e){console.error(e);bad=true}
- if(bad)toast(t("pFail"));else{ready=true;persist()}}
+  H.u=[];H.r=[];hBtn();buildTL();if(T.clips.length)toast(t("rest"))}}catch(e){console.error(e);bad=true;le=e&&e.message||String(e)}
+ if(bad){toast(t("pFail")+(le?": "+le:""));if(pr&&pr.snap)await DB.set("proj.bak",pr)}ready=true;persist()}
 $("#pn").oninput=persist;
 {const ap=(k,id)=>{$(id).oninput=()=>{hGest();const v=+$(id).value;audT().forEach(x=>x[k]=v);T.ver++;persist()}};ap("vl","#aV");ap("fdi","#aFi");ap("fdo","#aFo")}
 /* könyvtár */
@@ -850,6 +876,7 @@ $("#bNew").onclick=async()=>{if(!confirm(t("pNewQ")))return;ready=true;stop();T.
 initTracks();setSize(1280,720);applyLang();autoLoad();
 })();
 </script>
+<script src="ads-config.js"></script><script src="ads.js"></script>
 <script>
 /* minden csúszka mellé számmező: értéke begépelhető */
 (()=>{const mk=r=>{if(r.dataset.rn||r.closest("#fsBar")||(r.nextElementSibling&&r.nextElementSibling.type==="number"))return;r.dataset.rn=1;
