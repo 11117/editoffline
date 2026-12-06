@@ -96,6 +96,7 @@ footer a:hover{color:var(--a)}
 #qa button{padding:2px 7px}
 input[type=color]{width:100%;min-width:40px;height:34px;padding:2px;border:1px solid #6b7399;border-radius:8px;background:#fff;cursor:pointer}
 #tok{cursor:pointer}#sch{color:#fbbf24;border-color:rgba(251,191,36,.4)}
+body.noads .ad{display:none!important}
 </style>
 </head>
 <body>
@@ -320,7 +321,7 @@ if(!st.get("consent"))$("#cookie").style.display="flex";else if(st.get("consent"
 
 /* ===== Tabs ===== */
 $$("#seg button").forEach(b=>b.onclick=()=>{
- if(b.dataset.nav){Promise.race([flushSave(),new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).finally(()=>{location.href=b.dataset.nav});return}
+ if(b.dataset.nav){Promise.race([flushSave(),new Promise(r=>setTimeout(r,6000))]).catch(()=>{}).finally(()=>{location.href=b.dataset.nav});return}
  const i=+b.dataset.v;$("#seg").style.setProperty("--i",i);
  $$("#seg button").forEach(x=>x.classList.toggle("on",x===b));
  ["#vE","#vC","#vP","#vQ"].forEach((s,j)=>$(s).classList.toggle("on",j===i));
@@ -865,7 +866,7 @@ const XD={db:null,open(){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=
  op(m,f){return new Promise(ok=>{try{const q=f(XD.db.transaction("kv",m).objectStore("kv"));q.onsuccess=()=>ok(q.result===undefined?0:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})},
  keys(){return XD.op("readonly",s=>s.getAllKeys())},get(k){return XD.op("readonly",s=>s.get(k))},set(k,v){return XD.op("readwrite",s=>s.put(v,k))},del(k){return XD.op("readwrite",s=>s.delete(k))}};
 let svT=0,svReady=false,svBusy=null;const savedB=new Map();
-function schedSave(){if(!svReady)return;clearTimeout(svT);svT=setTimeout(saveE,1000)}
+function schedSave(){if(!svReady)return;clearTimeout(svT);svT=setTimeout(saveE,300)}
 function flushSave(){clearTimeout(svT);return svReady?saveE():Promise.resolve()}
 async function saveE(){if(!XD.db)return;if(svBusy)await svBusy;svBusy=(async()=>{try{
  if(!G.L.length||!G.W){for(const k of(await XD.keys())||[])if(k==="ed"||String(k).startsWith("eb:")||String(k).startsWith("ed:"))await XD.del(k);savedB.clear();return}

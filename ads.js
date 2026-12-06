@@ -20,4 +20,5 @@
   if(c.rewardedWeb&&window.adBreak){window.adBreak({type:"reward",name:"extra-tokens",beforeReward:show=>show(),adViewed:()=>onReward(),adDismissed:()=>onFail("dismissed"),adBreakDone:i=>{if(i&&i.breakStatus!=="viewed"&&i.breakStatus!=="dismissed")onFail(i.breakStatus)}});return true}
   return false}
  window.CSAds={enable,reward,ok};
+ document.body.classList.toggle("noads",!(window.ADS_CONFIG&&window.ADS_CONFIG.enabled));
 })();
