@@ -450,7 +450,8 @@ const FONTS=["Arial","Georgia","Times New Roman","Courier New","Verdana","Impact
 const SZ={"16:9":[1280,720],"9:16":[720,1280],"1:1":[1000,1000]};
 let uid=0,ac=null,recDest=null,gM=null,last=performance.now();
 const cvs=$("#cvs"),g=cvs.getContext("2d");
-function ensureAC(){if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();recDest=ac.createMediaStreamDestination();gM=ac.createGain();gM.connect(ac.destination);gM.connect(recDest);T.tracks.forEach(trGain)}
+function ensureAC(){if(ac)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac=new C();gM=ac.createGain();gM.connect(ac.destination);ac.onstatechange=acState;T.tracks.forEach(trGain)}
+function acState(){if(!ac)return;if(ac.state==="running"){if(T.play&&!T.aclk)schedAudio()}else if(T.aclk){T.aclk=false;stopAud()}}
 function trGain(k){if(ac&&!k.gn){k.gn=ac.createGain();k.gn.connect(gM)}if(k.gn)k.gn.gain.value=k.off?0:k.vol}
 const tk=id=>T.tracks.find(k=>k.id===id);
 function addTrack(ty,pos){const n=T.tracks.filter(k=>k.t===ty).length+1,k={id:++T.nid,t:ty,n:({v:"V",a:"A",x:"T"})[ty]+n,off:false,vol:1};
@@ -481,7 +482,7 @@ async function mkMedia(blob,name,ty,id,d0){const url=URL.createObjectURL(blob);l
  if(!d){URL.revokeObjectURL(url);return null}
  id=id||"m"+(++uid);const mm=T.media[id]={id,name,type:ty,blob,url,dur:d,src};mkThumb(mm);prep(mm);return mm}
 async function addFiles(files){
- ensureAC();let bad=0;
+ try{if(window.LOADP)await window.LOADP}catch(e){}ensureAC();let bad=0;
  for(const f of files){const ty=kind(f);if(!ty)continue;const m=await mkMedia(f,f.name,ty);if(!m){bad++;continue}
   if(ty==="a"){const k=T.tracks.find(q=>q.t==="a")||addTrack("a"),s2=endOf(k.id);addClip({k:"a",tr:slot("a",s2,m.dur).id,mid:m.id,dur:m.dur,start:s2})}
   else{const vt=[...T.tracks].reverse().find(q=>q.t==="v")||addTrack("v"),s2=endOf(vt.id),lk=ty==="v"?"g"+(++uid):undefined;
@@ -619,7 +620,8 @@ function unlockAudioSession(){try{if(navigator.audioSession)navigator.audioSessi
  try{if(!sil){const n=22050,dv=new DataView(new ArrayBuffer(44+n*2)),ws=(o,x)=>{for(let i=0;i<x.length;i++)dv.setUint8(o+i,x.charCodeAt(i))};ws(0,"RIFF");dv.setUint32(4,36+n*2,true);ws(8,"WAVE");ws(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);dv.setUint32(24,22050,true);dv.setUint32(28,44100,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);ws(36,"data");dv.setUint32(40,n*2,true);
   sil=document.createElement("audio");sil.src=URL.createObjectURL(new Blob([dv],{type:"audio/wav"}));sil.loop=true;sil.setAttribute("playsinline","");sil.volume=.02}
   if(sil)sil.play().catch(()=>{})}catch(e){}}
-function play(){unlockAudioSession();ensureAC();if(T.t>=T.dur-.05)T.t=0;T.play=true;T.stall=0;last=performance.now();if(ac&&ac.state==="suspended"){ac.resume().then(()=>{if(T.play)schedAudio()}).catch(()=>{})}else schedAudio();{const sc=$(".tls"),x=T.t*T.pps;if(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=Math.max(0,x-sc.clientWidth/2)}}
+function play(){unlockAudioSession();ensureAC();if(T.t>=T.dur-.05)T.t=0;T.play=true;T.stall=0;last=performance.now();if(ac&&ac.state!=="running"){ac.resume().then(()=>{if(T.play&&!T.aclk)schedAudio()}).catch(()=>{})}else schedAudio();{const sc=$(".tls"),x=T.t*T.pps;if(x<sc.scrollLeft||x>sc.scrollLeft+sc.clientWidth)sc.scrollLeft=Math.max(0,x-sc.clientWidth/2)}}
+(()=>{const u=()=>{try{ensureAC();if(ac&&ac.state!=="running")ac.resume().catch(()=>{})}catch(e){}};["pointerdown","touchend","keydown"].forEach(e=>addEventListener(e,u,{capture:true,passive:true}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)u()})})();
 function stop(){T.play=false;T.wait=false;T.aclk=false;stopAud();if(sil)sil.pause();pauseAll()}
 /* Lejátszás: a vezető klip (videó, ennek hiányában hang) órája adja az időt, a többi ehhez igazodik.
    Ha egy aktív klip még nem pufferelt, az idő megáll (nem szalad el a hang), ugrás csak nagy eltérésnél van. */
@@ -661,6 +663,7 @@ function draw(now){
  dlT=now;dv=T.ver;dtt=T.t;paint(g,cvs.width/T.W,srcOf,T.t,true)}
 function tick(now){
  const dt=Math.min(1,(now-last)/1000);last=now;
+ if(T.play&&ac&&ac.state!=="running"&&now-(T.rz||0)>400){T.rz=now;ac.resume().then(()=>{if(T.play&&ac.state==="running"&&!T.aclk)schedAudio()}).catch(()=>{})}
  if(T.play){
   const act=T.clips.filter(c=>c.el&&!c.el.bad&&!viaWc(c)&&!viaBuf(c)&&T.t>=c.start&&T.t<c.start+c.dur&&!tk(c.tr).off);
   const nr=act.filter(c=>c.el.readyState<2&&!c.el.seeking&&!(c.el.skip>now));
@@ -718,11 +721,13 @@ function mux(W,H,V,vdesc,A,acod,adesc,mt){
 const once=(e,ev,ms)=>new Promise(r=>{let d=0;const f=()=>{if(d)return;d=1;e.removeEventListener(ev,f);clearTimeout(tm);r()},tm=setTimeout(f,ms);e.addEventListener(ev,f)});
 async function seekEl(e,t2){for(let n=0;e.readyState<2&&n<600;n++)await sleep(10);const far=Math.abs(e.currentTime-t2)>.1;
  if(Math.abs(e.currentTime-t2)>1e-3){const p=once(e,"seeked",4000);e.currentTime=t2;await p;for(let n=0;e.readyState<2&&n<300;n++)await sleep(10);if(far&&e.requestVideoFrameCallback)await new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};e.requestVideoFrameCallback(f);setTimeout(f,250)})}}
+const decP=(c,ab)=>new Promise((ok,er)=>{try{const p=c.decodeAudioData(ab,ok,er);if(p&&p.then)p.then(ok,er)}catch(e){er(e)}});
+const rendP=oc=>new Promise((ok,er)=>{try{oc.oncomplete=e=>ok(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(ok,er)}catch(e){er(e)}});
 function cloneBuf(oc,b){const nb=oc.createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let c=0;c<b.numberOfChannels;c++)nb.copyToChannel(b.getChannelData(c),c);return nb}
 async function mixAudio(dur){const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext,oc=new OC(2,Math.max(1,Math.ceil(dur*48000)),48000),cache={};let any=false;
  for(const c of T.clips){if(c.k!=="a"||tk(c.tr).off)continue;const m=T.media[c.mid];if(!(c.mid in cache)){cache[c.mid]=m.abuf?cloneBuf(oc,m.abuf):await decodeAud(oc,m.blob,true,m.dur)}
   const b=cache[c.mid];if(!b)continue;const sn=oc.createBufferSource(),gn=oc.createGain();sn.buffer=b;const bv=tk(c.tr).vol*(c.vl??100)/100,fi=Math.min(c.fdi||0,c.dur),fo=Math.min(c.fdo||0,c.dur);gn.gain.setValueAtTime(0,0);gn.gain.setValueAtTime(fi>0?0:bv,c.start);if(fi>0)gn.gain.linearRampToValueAtTime(bv,c.start+fi);if(fo>0){gn.gain.setValueAtTime(bv,Math.max(c.start+fi,c.start+c.dur-fo));gn.gain.linearRampToValueAtTime(0,c.start+c.dur)}sn.connect(gn);gn.connect(oc.destination);sn.start(c.start,Math.min(c.in,Math.max(0,b.duration-.01)),c.dur);any=true}
- return any?oc.startRendering():null}
+ return any?rendP(oc):null}
 const exMsg=(m,p)=>{$("#exT").textContent=m;if(p!=null)$("#exP").value=p};
 function exUI(r){$("#bExp").disabled=r;$("#bXStop").style.display=r?"":"none";$("#exP").style.display=r?"":"none"}
 /* MP4/MOV (H.264) bontó + WebCodecs dekóder: gyors, képkocka-pontos forrás az exporthoz */
@@ -768,7 +773,7 @@ async function captureAud(oc,blob,dur){
   const b=oc.createBuffer(2,n,c.sampleRate);for(const[ch,A]of[[0,L],[1,R]]){const o=new Float32Array(n);let k=0;for(const a of A){o.set(a,k);k+=a.length}b.copyToChannel(o,ch)}return b}
  finally{try{c.close()}catch(e){}URL.revokeObjectURL(u)}}
 async function decodeAud(oc,blob,rt,dur){
- try{return await oc.decodeAudioData(await blob.arrayBuffer())}catch(e){}
+ try{const b0=await decP(oc,await blob.arrayBuffer());if(b0&&b0.length)return b0}catch(e){}
  try{if(window.AudioDecoder){const a=await demux(blob,"soun");if(a){const cfg={codec:a.codec,sampleRate:a.sr,numberOfChannels:a.ch,description:a.desc};
    if((await AudioDecoder.isConfigSupported(cfg)).supported){const P=[];for(let c=0;c<a.ch;c++)P.push([]);let tot=0,derr=null;
     const dec=new AudioDecoder({output:ad=>{for(let c=0;c<a.ch;c++){const f=new Float32Array(ad.numberOfFrames);ad.copyTo(f,{planeIndex:c,format:"f32-planar"});P[c].push(f)}tot+=ad.numberOfFrames;ad.close()},error:e=>{derr=e}});dec.configure(cfg);
@@ -798,7 +803,7 @@ async function renderWC(XF,W,H,FPS,bps){
  const lv=W*H>2088960?"33":"28";let vcfg=null;
  for(const cd of["avc1.6400"+lv,"avc1.4D00"+lv,"avc1.4200"+lv]){for(const hw of["no-preference","prefer-software"]){const c={codec:cd,width:W,height:H,bitrate:bps,framerate:FPS,latencyMode:"realtime",avc:{format:"avc"},hardwareAcceleration:hw};try{if((await VideoEncoder.isConfigSupported(c)).supported){vcfg=c;break}}catch(e){}}if(vcfg)break}
  if(!vcfg){T.why="H.264 encoder";return null}
- const dur=T.dur,nF=Math.max(1,Math.round(dur*FPS));let err=null,vdesc=null,adesc=null,acod=null,aenc=null;const V=[],A=[];
+ const dur=T.dur,nF=Math.max(1,Math.round(dur*FPS));let err=null,vdesc=null,adesc=null,acod=null,aenc=null,toPcm=null;const V=[],A=[];
  const venc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);V.push({d,ts:c.timestamp,key:c.type==="key"});if(m&&m.decoderConfig&&m.decoderConfig.description&&!vdesc)vdesc=u8(m.decoderConfig.description).slice()},error:e=>err=e});
  venc.configure(vcfg);exMsg(t("xAud"),0);
  const hasA=T.clips.some(c=>c.k==="a"&&!tk(c.tr).off);let mix=null;if(hasA){try{mix=await mixAudio(dur)}catch(e){console.error(e)}if(!mix)T.warn=t("xWa")}
@@ -810,7 +815,8 @@ async function renderWC(XF,W,H,FPS,bps){
     const ad=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:n,numberOfChannels:2,timestamp:Math.round(o/48000*1e6),data:buf});aenc.encode(ad);ad.close();
     while(aenc.encodeQueueSize>20)await new Promise(r=>setTimeout(r,5))}
    if(!T.xAbort){await aenc.flush();if(!A.length)aenc=null}}
-  if(!aenc){acod="pcm";const B=1024,cp=x=>Math.max(-32768,Math.min(32767,Math.round(x*32767)));for(let o=0;o<N;o+=B){const n=Math.min(B,N-o),d=new Uint8Array(n*4),dv=new DataView(d.buffer);for(let k=0;k<n;k++){dv.setInt16(k*4,cp(L0[o+k]),true);dv.setInt16(k*4+2,cp(R0[o+k]),true)}A.push({d,ts:Math.round(o/48000*1e6),du:Math.round(n/48000*1e6)})}}}
+  toPcm=()=>{A.length=0;adesc=null;acod="pcm";const B=1024,cp=x=>Math.max(-32768,Math.min(32767,Math.round(x*32767)));for(let o=0;o<N;o+=B){const n=Math.min(B,N-o),d=new Uint8Array(n*4),dv=new DataView(d.buffer);for(let k=0;k<n;k++){dv.setInt16(k*4,cp(L0[o+k]),true);dv.setInt16(k*4+2,cp(R0[o+k]),true)}A.push({d,ts:Math.round(o/48000*1e6),du:Math.round(n/48000*1e6)})}};
+   if(!aenc)toPcm()}
  
  const xc=document.createElement("canvas");xc.width=W;xc.height=H;const xg=xc.getContext("2d"),xel={};
  const key=c=>c.mid+"|"+c.tr,getEl=c=>{const q=key(c);if(!xel[q]){const e=document.createElement("video");e.muted=true;e.preload="auto";e.playsInline=true;e.src=T.media[c.mid].url;xel[q]=e}return xel[q]};
@@ -826,10 +832,20 @@ async function renderWC(XF,W,H,FPS,bps){
  }finally{Object.values(xel).forEach(e=>{e.removeAttribute("src");e.load()});Object.values(dst).forEach(st=>{if(st)closeDec(st)})}
  if(T.xAbort){try{venc.close();if(aenc)aenc.close()}catch(e){}return null}
  await venc.flush();if(err)throw err;
- return mux(W,H,V,vdesc,A,acod,adesc,XF==="mov"?"video/quicktime":"video/mp4")}
+  const MT=XF==="mov"?"video/quicktime":"video/mp4";
+  if(mix&&toPcm&&acod!=="pcm"&&IS_WK){exMsg(t("xAud"),100);const ok=await audChk(mix,W,H,V,vdesc,A,acod,adesc,MT);if(ok===false){toPcm();T.warn=t("xAp")}}
+  return mux(W,H,V,vdesc,A,acod,adesc,MT)}
+/* Safari/WebKit: a kész hangsávot egy apró (1 képkockás) MP4-be csomagoljuk és visszadekódoljuk; ha néma, PCM-re váltunk */
+const IS_WK=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Safari/.test(navigator.userAgent)&&!/Chrome|Chromium|Edg|OPR|Android|Firefox/.test(navigator.userAgent));
+async function audChk(mix,W,H,V,vdesc,A,acod,adesc,mt){try{ensureAC();if(!ac||!A.length)return null;
+ let sp=0;for(let k=0;k<mix.numberOfChannels;k++){const d=mix.getChannelData(k);for(let i=0;i<d.length;i+=8)sp=Math.max(sp,Math.abs(d[i]))}
+ if(sp<1e-3)return null;
+ const tb=mux(W,H,V.slice(0,1),vdesc,A,acod,adesc,mt),b=await decP(ac,await tb.arrayBuffer());
+ if(!b||!b.length)return false;let dp=0;for(let k=0;k<b.numberOfChannels;k++){const d=b.getChannelData(k);for(let i=0;i<d.length;i+=8)dp=Math.max(dp,Math.abs(d[i]))}
+ return dp>=sp*.15}catch(e){console.error(e);return false}}
 async function exportRT(XF,bps){
  if(!window.MediaRecorder){toast(t("vNo"));return null}
- ensureAC();if(ac&&ac.state==="suspended")await ac.resume();
+ ensureAC();if(ac&&ac.state!=="running")await ac.resume().catch(()=>{});if(ac&&!recDest){recDest=ac.createMediaStreamDestination();gM.connect(recDest)}
  const WB=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"],MB=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1,opus","video/mp4;codecs=h264,aac","video/mp4"];
  let mime=(XF==="webm"?WB:MB).find(m=>MediaRecorder.isTypeSupported(m));if(!mime&&XF!=="webm"){mime=WB.find(m=>MediaRecorder.isTypeSupported(m));if(mime)toast(t("tFb"))}if(!mime){toast(t("vNo"));return null}
  const cs=cvs.captureStream(30);if(recDest)recDest.stream.getAudioTracks().forEach(a=>cs.addTrack(a));
@@ -859,28 +875,31 @@ const safe=n=>n.replace(/[^\w.\-]+/g,"_").slice(-60);
 async function saveProj(){
  if(!T.clips.length)return;
  try{const ids=[...new Set(T.clips.filter(c=>c.mid).map(c=>c.mid))];
-  const pj={v:2,name:String($("#pn").value||"").slice(0,60),w:T.W,h:T.H,tracks:T.tracks.map(k=>({id:k.id,t:k.t,n:k.n,off:k.off,vol:k.vol})),
-   media:ids.map(id=>{const m=T.media[id];return{id,name:m.name,type:m.type,mime:m.blob.type,f:"media/"+id+"_"+safe(m.name)}}),
-   clips:T.clips.map(c=>({tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo}))};
+  const pj={v:3,marks:T.marks.slice(0,500),name:String($("#pn").value||"").slice(0,60),w:T.W,h:T.H,tracks:T.tracks.map(k=>({id:k.id,t:k.t,n:k.n,off:k.off,vol:k.vol})),
+   media:ids.map(id=>{const m=T.media[id];return{id,name:m.name,type:m.type,mime:m.blob.type,f:"media/"+id+"_"+safe(m.name),marks:(m.marks||[]).slice(0,500)}}),
+   clips:T.clips.map(c=>({tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo,fx:c.fx,mk:c.mk}))};
   dl(await zipMake([{name:"project.json",data:JSON.stringify(pj,null,1)},...pj.media.map(m=>({name:m.f,data:T.media[m.id].blob}))]),(fname($("#pn").value)||"project")+".cproj")}catch(e){console.error(e);toast(t("pFail"))}}
 const num=v=>typeof v==="number"&&isFinite(v)&&v>=0,cl=(v,a,b2)=>Math.max(a,Math.min(b2,+v||0));
-async function openProj(f){clearWcs();
+const mkOk=a=>Array.isArray(a)?a.slice(0,500).filter(x=>x&&num(x.t)&&MCOL.includes(x.c)).map(x=>({t:+x.t,c:x.c})):[];
+async function openProj(f){try{if(window.LOADP)await window.LOADP}catch(e){}clearWcs();
  try{const z=await zipRead(f),pe=z["project.json"];if(!pe)throw new Error("project.json");const pj=JSON.parse(new TextDecoder().decode(await pe.bytes()));
   if(!Array.isArray(pj.media)||!Array.isArray(pj.clips)||pj.media.length>200||pj.clips.length>2000)throw new Error("bad project");
-  ensureAC();stop();T.clips.forEach(c=>{if(c.el)c.el.removeAttribute("src")});T.clips=[];T.media={};T.sel=null;T.t=0;
+  ensureAC();stop();T.clips.forEach(c=>{if(c.el)c.el.removeAttribute("src")});T.clips=[];T.media={};T.marks=[];T.sel=null;T.t=0;
   const map={};
   for(const m of pj.media){if(typeof m.f!=="string"||!m.f.startsWith("media/")||(m.type!=="v"&&m.type!=="a"&&m.type!=="i"))throw new Error("bad media");const e=z[m.f];if(!e)throw new Error("missing "+m.f);
    const blob=new Blob([await e.bytes()],{type:String(m.mime||"")}),id="m"+(++uid),md=await mkMedia(blob,String(m.name||"media").slice(0,120),m.type,id);
-   if(md)map[m.id]=id}
-  if(pj.v===2&&Array.isArray(pj.tracks)){T.tracks=[];T.nid=0;const tm={};
+   if(md){map[m.id]=id;md.marks=mkOk(m.marks)}}
+  if(pj.v>=2&&Array.isArray(pj.tracks)){T.tracks=[];T.nid=0;const tm={};
    for(const k of pj.tracks.slice(0,40)){if(!["v","a","x"].includes(k.t))continue;const q=addTrack(k.t,T.tracks.length);q.n=String(k.n||q.n).slice(0,24);q.off=!!k.off;q.vol=cl(k.vol,0,1.5);trGain(q);tm[k.id]=q.id}
    for(const c of pj.clips){if(!tm[c.tr]||!["v","a","i","x"].includes(c.k)||!num(c.in)||!num(c.dur)||!num(c.start))continue;
     const o={k:c.k,tr:tm[c.tr],in:c.in,dur:c.dur,start:c.start,sc:cl(c.sc||100,10,300),px:cl(c.px,-100,100),py:cl(c.py,-100,100),vl:cl(c.vl??100,0,200),fdi:cl(c.fdi,0,30),fdo:cl(c.fdo,0,30)};
     if(typeof c.lk==="string")o.lk=c.lk.slice(0,20);
+    if(c.fx&&c.fx.bg&&(c.k==="v"||c.k==="i"))o.fx={bg:1,bt:cl(c.fx.bt||48,10,120),sm:c.fx.sm!==false};
+    if(c.k==="x"&&Array.isArray(c.mk))o.mk=mkOk(c.mk);
     if(c.k==="x"){o.txt=String(c.txt||"").slice(0,300);o.col=/^#[0-9a-f]{6}$/i.test(c.col)?c.col:"#ffffff";o.fo=FONTS.includes(c.fo)?c.fo:"Arial";o.sz=cl(c.sz||80,10,400);o.bd=!!c.bd}
     else{if(!map[c.mid])continue;o.mid=map[c.mid]}
     addClip(o)}
-   setSize(+pj.w||1280,+pj.h||720)}
+   T.marks=mkOk(pj.marks);setSize(+pj.w||1280,+pj.h||720)}
   else{/* régi (v1) projekt átalakítása */
    initTracks();const V1=T.tracks[1],V2=T.tracks[0],A=T.tracks.filter(k=>k.t==="a");
    for(const c of pj.clips){if(!map[c.mid]||![0,1,3].includes(c.tr)||!num(c.in)||!num(c.dur)||!num(c.start))continue;const m=T.media[map[c.mid]];
@@ -919,13 +938,13 @@ $("#iSc").oninput=sel2((c,i)=>c.sc=+i.value);$("#iX").oninput=sel2((c,i)=>c.px=+
 $("#iTx").oninput=sel2((c,i)=>{c.txt=i.value.slice(0,300);if(c.dom&&c.dom.firstChild)c.dom.firstChild.nodeValue=c.txt});$("#iCo").oninput=sel2((c,i)=>c.col=i.value);
 $("#iFo").onchange=sel2((c,i)=>c.fo=i.value);$("#iSz").oninput=sel2((c,i)=>c.sz=+i.value);$("#iBd").onchange=sel2((c,i)=>c.bd=i.checked);
 $("#iFo").innerHTML=FONTS.map(f=>"<option>"+f+"</option>").join("");
-$$("#seg button[data-h]").forEach(b=>b.onclick=()=>{Promise.race([flushNow(),sleep(6000)]).catch(()=>{}).finally(()=>{location.href="index.html#"+b.dataset.h})});
+$$("#seg button[data-h]").forEach(b=>b.onclick=()=>{Promise.race([flushNow(),sleep(12000)]).catch(()=>{}).finally(()=>{try{if(DB.db)DB.db.close()}catch(e){}location.href="index.html#"+b.dataset.h})});
 /* ===== könyvtár, dock, nagyítás, kijelölés, automatikus mentés ===== */
-const NZ={en:{dkM:"Media",dkP:"Properties",dkE:"Render / Export",lbAdd:"+ Add media",lbEmpty:"No media yet. Add files, then drag them onto the timeline or tap “To timeline”.",lbUse:"＋ Timeline",lbDel:"Remove from library",lbDelQ:"Remove this media and all its clips from the project?",pNone:"Select a clip (on the preview or the timeline) to edit it.",pHint:"Tip: drag a clip on the preview to move it, drag a corner to resize, double-click text to edit.",xT:"Render / export",xQo:"Quality: low|Quality: medium|Quality: high",xRo:"Resolution: project|Max. 1080p|Max. 720p",pvL:"Preview",pvO:"Preview: auto|Preview: full|Preview: half",pjT:"Project",pNew:"New project",pNewQ:"Delete the whole project (media, clips and the automatic backup) from this browser?",rest:"Previous project restored.",xDone:"Done!",xPrep:"Preparing…",xAud:"Mixing audio…",xFr:"Rendering… {n}%"},
-hu:{dkM:"Média",dkP:"Tulajdonságok",dkE:"Render / Export",lbAdd:"+ Média hozzáadása",lbEmpty:"Még nincs média. Adj hozzá fájlokat, majd húzd az idővonalra, vagy koppints az „Idővonalra” gombra.",lbUse:"＋ Idővonal",lbDel:"Eltávolítás a könyvtárból",lbDelQ:"Eltávolítod ezt a médiát és minden klipjét a projektből?",pNone:"Jelölj ki egy klipet (az előnézeten vagy az idővonalon) a szerkesztéshez.",pHint:"Tipp: az előnézetben húzással mozgathatod a klipet, a sarkot húzva átméretezheted, a szövegre duplán kattintva átírhatod.",xT:"Render / export",xQo:"Minőség: alacsony|Minőség: közepes|Minőség: magas",xRo:"Felbontás: projekt|Max. 1080p|Max. 720p",pvL:"Előnézet",pvO:"Előnézet: automatikus|Előnézet: teljes|Előnézet: fél",pjT:"Projekt",pNew:"Új projekt",pNewQ:"Törlöd az egész projektet (média, klipek és az automatikus mentés) ebből a böngészőből?",rest:"Az előző projekt visszaállítva.",xDone:"Kész!",xPrep:"Előkészítés…",xAud:"Hang keverése…",xFr:"Renderelés… {n}%"},
-de:{dkM:"Medien",dkP:"Eigenschaften",dkE:"Rendern / Export",lbAdd:"+ Medien hinzufügen",lbEmpty:"Noch keine Medien. Dateien hinzufügen, dann auf die Zeitleiste ziehen oder „Zeitleiste“ tippen.",lbUse:"＋ Zeitleiste",lbDel:"Aus der Bibliothek entfernen",lbDelQ:"Dieses Medium und alle seine Clips aus dem Projekt entfernen?",pNone:"Clip in der Vorschau oder Zeitleiste auswählen, um ihn zu bearbeiten.",pHint:"Tipp: Clip in der Vorschau ziehen = verschieben, Ecke ziehen = Größe, Text doppelklicken = bearbeiten.",xT:"Rendern / Export",xQo:"Qualität: niedrig|Qualität: mittel|Qualität: hoch",xRo:"Auflösung: Projekt|Max. 1080p|Max. 720p",pvL:"Vorschau",pvO:"Vorschau: automatisch|Vorschau: voll|Vorschau: halb",pjT:"Projekt",pNew:"Neues Projekt",pNewQ:"Das gesamte Projekt (Medien, Clips und automatische Sicherung) aus diesem Browser löschen?",rest:"Vorheriges Projekt wiederhergestellt.",xDone:"Fertig!",xPrep:"Vorbereitung…",xAud:"Ton wird gemischt…",xFr:"Rendern… {n} %"},
-fr:{dkM:"Médias",dkP:"Propriétés",dkE:"Rendu / Export",lbAdd:"+ Ajouter des médias",lbEmpty:"Aucun média. Ajoutez des fichiers, puis glissez-les sur la timeline ou touchez « Timeline ».",lbUse:"＋ Timeline",lbDel:"Retirer de la bibliothèque",lbDelQ:"Retirer ce média et tous ses clips du projet ?",pNone:"Sélectionnez un clip (aperçu ou timeline) pour le modifier.",pHint:"Astuce : glissez un clip dans l'aperçu pour le déplacer, un coin pour le redimensionner, double-cliquez un texte pour l'éditer.",xT:"Rendu / export",xQo:"Qualité : basse|Qualité : moyenne|Qualité : haute",xRo:"Résolution : projet|Max. 1080p|Max. 720p",pvL:"Aperçu",pvO:"Aperçu : auto|Aperçu : complet|Aperçu : moitié",pjT:"Projet",pNew:"Nouveau projet",pNewQ:"Supprimer tout le projet (médias, clips et sauvegarde automatique) de ce navigateur ?",rest:"Projet précédent restauré.",xDone:"Terminé !",xPrep:"Préparation…",xAud:"Mixage audio…",xFr:"Rendu… {n} %"},
-es:{dkM:"Medios",dkP:"Propiedades",dkE:"Render / Exportar",lbAdd:"+ Añadir medios",lbEmpty:"Aún no hay medios. Añade archivos y arrástralos a la línea de tiempo o toca «Línea de tiempo».",lbUse:"＋ Línea",lbDel:"Quitar de la biblioteca",lbDelQ:"¿Quitar este medio y todos sus clips del proyecto?",pNone:"Selecciona un clip (en la vista previa o la línea de tiempo) para editarlo.",pHint:"Consejo: arrastra un clip en la vista previa para moverlo, una esquina para cambiar el tamaño, doble clic en el texto para editarlo.",xT:"Render / exportar",xQo:"Calidad: baja|Calidad: media|Calidad: alta",xRo:"Resolución: proyecto|Máx. 1080p|Máx. 720p",pvL:"Vista previa",pvO:"Vista previa: auto|Vista previa: completa|Vista previa: mitad",pjT:"Proyecto",pNew:"Proyecto nuevo",pNewQ:"¿Eliminar todo el proyecto (medios, clips y copia automática) de este navegador?",rest:"Proyecto anterior restaurado.",xDone:"¡Listo!",xPrep:"Preparando…",xAud:"Mezclando audio…",xFr:"Renderizando… {n} %"}};
+const NZ={en:{dkM:"Media",dkP:"Properties",dkE:"Render / Export",lbAdd:"+ Add media",lbEmpty:"No media yet. Add files, then drag them onto the timeline or tap “To timeline”.",lbUse:"＋ Timeline",lbDel:"Remove from library",lbDelQ:"Remove this media and all its clips from the project?",pNone:"Select a clip (on the preview or the timeline) to edit it.",pHint:"Tip: drag a clip on the preview to move it, drag a corner to resize, double-click text to edit.",xT:"Render / export",xQo:"Quality: low|Quality: medium|Quality: high",xRo:"Resolution: project|Max. 1080p|Max. 720p",pvL:"Preview",pvO:"Preview: auto|Preview: full|Preview: half",pjT:"Project",pNew:"New project",pNewQ:"Delete the whole project (media, clips and the automatic backup) from this browser?",rest:"Previous project restored.",ldg:"Loading the saved project…",dbBad:"Local storage is not responding – reload the page. The saved project was not changed.",xAp:"The AAC audio was silent in the self-check, so uncompressed (PCM) audio was used.",xDone:"Done!",xPrep:"Preparing…",xAud:"Mixing audio…",xFr:"Rendering… {n}%"},
+hu:{dkM:"Média",dkP:"Tulajdonságok",dkE:"Render / Export",lbAdd:"+ Média hozzáadása",lbEmpty:"Még nincs média. Adj hozzá fájlokat, majd húzd az idővonalra, vagy koppints az „Idővonalra” gombra.",lbUse:"＋ Idővonal",lbDel:"Eltávolítás a könyvtárból",lbDelQ:"Eltávolítod ezt a médiát és minden klipjét a projektből?",pNone:"Jelölj ki egy klipet (az előnézeten vagy az idővonalon) a szerkesztéshez.",pHint:"Tipp: az előnézetben húzással mozgathatod a klipet, a sarkot húzva átméretezheted, a szövegre duplán kattintva átírhatod.",xT:"Render / export",xQo:"Minőség: alacsony|Minőség: közepes|Minőség: magas",xRo:"Felbontás: projekt|Max. 1080p|Max. 720p",pvL:"Előnézet",pvO:"Előnézet: automatikus|Előnézet: teljes|Előnézet: fél",pjT:"Projekt",pNew:"Új projekt",pNewQ:"Törlöd az egész projektet (média, klipek és az automatikus mentés) ebből a böngészőből?",rest:"Az előző projekt visszaállítva.",ldg:"A mentett projekt betöltése…",dbBad:"A helyi tárhely nem válaszol – töltsd újra az oldalt. A mentett projekt nem módosult.",xAp:"Az AAC hang az önellenőrzésnél nem szólalt meg, ezért tömörítetlen (PCM) hangot használtam.",xDone:"Kész!",xPrep:"Előkészítés…",xAud:"Hang keverése…",xFr:"Renderelés… {n}%"},
+de:{dkM:"Medien",dkP:"Eigenschaften",dkE:"Rendern / Export",lbAdd:"+ Medien hinzufügen",lbEmpty:"Noch keine Medien. Dateien hinzufügen, dann auf die Zeitleiste ziehen oder „Zeitleiste“ tippen.",lbUse:"＋ Zeitleiste",lbDel:"Aus der Bibliothek entfernen",lbDelQ:"Dieses Medium und alle seine Clips aus dem Projekt entfernen?",pNone:"Clip in der Vorschau oder Zeitleiste auswählen, um ihn zu bearbeiten.",pHint:"Tipp: Clip in der Vorschau ziehen = verschieben, Ecke ziehen = Größe, Text doppelklicken = bearbeiten.",xT:"Rendern / Export",xQo:"Qualität: niedrig|Qualität: mittel|Qualität: hoch",xRo:"Auflösung: Projekt|Max. 1080p|Max. 720p",pvL:"Vorschau",pvO:"Vorschau: automatisch|Vorschau: voll|Vorschau: halb",pjT:"Projekt",pNew:"Neues Projekt",pNewQ:"Das gesamte Projekt (Medien, Clips und automatische Sicherung) aus diesem Browser löschen?",rest:"Vorheriges Projekt wiederhergestellt.",ldg:"Gespeichertes Projekt wird geladen…",dbBad:"Lokaler Speicher antwortet nicht – Seite neu laden. Das gespeicherte Projekt wurde nicht verändert.",xAp:"Das AAC-Audio war beim Selbsttest stumm, daher wurde unkomprimiertes (PCM) Audio verwendet.",xDone:"Fertig!",xPrep:"Vorbereitung…",xAud:"Ton wird gemischt…",xFr:"Rendern… {n} %"},
+fr:{dkM:"Médias",dkP:"Propriétés",dkE:"Rendu / Export",lbAdd:"+ Ajouter des médias",lbEmpty:"Aucun média. Ajoutez des fichiers, puis glissez-les sur la timeline ou touchez « Timeline ».",lbUse:"＋ Timeline",lbDel:"Retirer de la bibliothèque",lbDelQ:"Retirer ce média et tous ses clips du projet ?",pNone:"Sélectionnez un clip (aperçu ou timeline) pour le modifier.",pHint:"Astuce : glissez un clip dans l'aperçu pour le déplacer, un coin pour le redimensionner, double-cliquez un texte pour l'éditer.",xT:"Rendu / export",xQo:"Qualité : basse|Qualité : moyenne|Qualité : haute",xRo:"Résolution : projet|Max. 1080p|Max. 720p",pvL:"Aperçu",pvO:"Aperçu : auto|Aperçu : complet|Aperçu : moitié",pjT:"Projet",pNew:"Nouveau projet",pNewQ:"Supprimer tout le projet (médias, clips et sauvegarde automatique) de ce navigateur ?",rest:"Projet précédent restauré.",ldg:"Chargement du projet enregistré…",dbBad:"Le stockage local ne répond pas – rechargez la page. Le projet enregistré n’a pas été modifié.",xAp:"L’audio AAC était muet lors de l’autotest ; l’audio non compressé (PCM) a été utilisé.",xDone:"Terminé !",xPrep:"Préparation…",xAud:"Mixage audio…",xFr:"Rendu… {n} %"},
+es:{dkM:"Medios",dkP:"Propiedades",dkE:"Render / Exportar",lbAdd:"+ Añadir medios",lbEmpty:"Aún no hay medios. Añade archivos y arrástralos a la línea de tiempo o toca «Línea de tiempo».",lbUse:"＋ Línea",lbDel:"Quitar de la biblioteca",lbDelQ:"¿Quitar este medio y todos sus clips del proyecto?",pNone:"Selecciona un clip (en la vista previa o la línea de tiempo) para editarlo.",pHint:"Consejo: arrastra un clip en la vista previa para moverlo, una esquina para cambiar el tamaño, doble clic en el texto para editarlo.",xT:"Render / exportar",xQo:"Calidad: baja|Calidad: media|Calidad: alta",xRo:"Resolución: proyecto|Máx. 1080p|Máx. 720p",pvL:"Vista previa",pvO:"Vista previa: auto|Vista previa: completa|Vista previa: mitad",pjT:"Proyecto",pNew:"Proyecto nuevo",pNewQ:"¿Eliminar todo el proyecto (medios, clips y copia automática) de este navegador?",rest:"Proyecto anterior restaurado.",ldg:"Cargando el proyecto guardado…",dbBad:"El almacenamiento local no responde: recarga la página. El proyecto guardado no se modificó.",xAp:"El audio AAC no sonó en la autocomprobación, por lo que se usó audio sin comprimir (PCM).",xDone:"¡Listo!",xPrep:"Preparando…",xAud:"Mezclando audio…",xFr:"Renderizando… {n} %"}};
 for(const l in NZ)Object.assign(L[l],NZ[l]);
 const NA={en:{aTit:"Audio",aVol:"Volume %",aFi:"Fade in (s)",aFo:"Fade out (s)"},hu:{aTit:"Hang",aVol:"Hangerő %",aFi:"Felerősödés (mp)",aFo:"Elhalkulás (mp)"},de:{aTit:"Ton",aVol:"Lautstärke %",aFi:"Einblenden (s)",aFo:"Ausblenden (s)"},fr:{aTit:"Audio",aVol:"Volume %",aFi:"Fondu entrant (s)",aFo:"Fondu sortant (s)"},es:{aTit:"Audio",aVol:"Volumen %",aFi:"Fundido de entrada (s)",aFo:"Fundido de salida (s)"}};
 for(const l in NA)Object.assign(L[l],NA[l]);
@@ -950,7 +969,8 @@ for(const l in PX){L[l].privT+=PX[l][0];L[l].cTxt+=PX[l][1]}
 function buildOpts(){const f=(id,vals,tx)=>{const e=$(id),v=e.value;e.innerHTML="";tx.split("|").forEach((x,i)=>{const o=document.createElement("option");o.value=vals[i];o.textContent=x;e.append(o)});if(v&&vals.includes(v))e.value=v;else e.value=vals[id==="#xq"?1:0]};
  f("#xq",["0","1","2"],t("xQo"));f("#xr",["0","1080","720"],t("xRo"));f("#pvq",["a","f","h"],t("pvO"));f("#xa",["a","p"],t("xAo"))}
 /* automatikus mentés (IndexedDB, csak helyben) */
-const DB={db:null,open(){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=1;ok0(v)}};setTimeout(()=>ok(false),4000);try{const r=indexedDB.open("cs-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{DB.db=r.result;ok(true)};r.onerror=r.onblocked=()=>ok(false)}catch(e){ok(false)}})},
+const DB={db:null,open(ms){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=1;ok0(v)}};setTimeout(()=>ok(!!DB.db),ms||4000);try{const r=indexedDB.open("cs-video",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{if(DB.db){try{r.result.close()}catch(e){}}else{DB.db=r.result;DB.db.onversionchange=()=>{try{DB.db.close()}catch(e){}DB.db=null};DB.db.onclose=()=>{DB.db=null}}ok(true)};r.onerror=r.onblocked=()=>ok(!!DB.db)}catch(e){ok(false)}})},
+ async openRetry(){for(let i=0;i<10;i++){if(DB.db||await DB.open(i<2?5000:10000))return true;await sleep(400)}return !!DB.db},
  op(m,f){return new Promise(ok=>{try{const q=f(DB.db.transaction("kv",m).objectStore("kv"));q.onsuccess=()=>ok(q.result===undefined?0:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})},
  get(k){return DB.op("readonly",s2=>s2.get(k))},set(k,v){return DB.op("readwrite",s2=>s2.put(v,k))},del(k){return DB.op("readwrite",s2=>s2.delete(k))},clr(){return DB.op("readwrite",s2=>s2.clear())}};
 let pt=0,ready=false,perr=false;const saved=new Set();
@@ -966,8 +986,9 @@ async function doPersist0(){try{for(const id of Object.keys(T.media)){if(saved.h
  for(const id of[...saved])if(!T.media[id]){for(let i=0;i<(mn[id]||0);i++)await DB.del("c:"+id+":"+i);await DB.del("m:"+id);saved.delete(id)}
  const r2=await DB.set("proj",{t:Date.now(),snap:hSnap(),name:$("#pn").value,ml:Object.keys(T.media),mm:MM(),pps:T.pps});{const tx=r2===null?t("pFail"):t("svAt")+" "+new Date().toLocaleTimeString();$("#svS").textContent=tx;setSv(r2===null||perr?"er":"ok",tx)}}catch(e){const tx=t("pFail")+": "+(e&&e.message||e);$("#svS").textContent=tx;setSv("er",tx)}}
 async function flushNow(){clearTimeout(pt);if(ready&&DB.db)await doPersist()}
-addEventListener("pagehide",()=>{if(ready){clearTimeout(pt);doPersist()}});document.addEventListener("visibilitychange",()=>{if(document.hidden&&ready){clearTimeout(pt);doPersist()}});
-async function autoLoad(){if(!await DB.open()){ready=true;return}
+addEventListener("pagehide",()=>{if(ready){clearTimeout(pt);doPersist()}});addEventListener("pageshow",e=>{if(e.persisted&&ready){DB.db=null;DB.openRetry().then(()=>persist())}});document.addEventListener("visibilitychange",()=>{if(document.hidden&&ready){clearTimeout(pt);doPersist()}});
+async function autoLoad(){const lt=setTimeout(()=>toast(t("ldg")),1500);$("#svS").textContent=t("ldg");setSv("wk",t("ldg"));
+ const dbOk=await DB.openRetry();clearTimeout(lt);if(!dbOk){const m0=t("dbBad");toast(m0);$("#svS").textContent=m0;setSv("er",m0);return}
  let bad=false,le="",pr=null;try{let p=await DB.get("proj");try{const q=JSON.parse(localStorage.getItem("cs.vproj")||"null");if(q&&q.snap&&(!p||!p.t||q.t>p.t))p=q}catch(e){}pr=p;if(p&&p.snap){ensureAC();let mx=0;
   for(const id of p.ml||[]){const r=await DB.get("m:"+id);let bl=r&&await loadMediaBlob(id,r),ph=null;if(!bl){bad=true;ph=p.mm&&p.mm[id];if(!ph)continue;bl=new Blob([],{type:""})}const m=await mkMedia(bl,ph?ph.n:r.name,ph?ph.t:r.type,id,ph?ph.d:r.dur);if(ph&&m){m.missing=true;m.size0=ph.s}if(m&&!m.missing)saved.add(id);else if(!m)bad=true;mx=Math.max(mx,+id.slice(1)||0)}
   (p.snap.match(/"[cgm](\d+)"/g)||[]).forEach(x=>{mx=Math.max(mx,+x.replace(/\D/g,""))});uid=Math.max(uid,mx);
@@ -1108,7 +1129,7 @@ $$(".fsub button").forEach(b=>b.onclick=()=>{$$(".fsub button").forEach(x=>x.cla
 $("#bMark").onclick=addMarker;$("#bSel").onclick=()=>{T.selMode=!T.selMode;$("#bSel").classList.toggle("on",T.selMode)};
 MCOL.forEach((col,i)=>{const b=document.createElement("button");b.className="mcb"+(i===0?" on":"");b.style.setProperty("--c",col);b.setAttribute("aria-label","marker "+(i+1));b.onclick=()=>{T.mcol=i;$$("#mcols .mcb").forEach((x,j)=>x.classList.toggle("on",j===i))};$("#mcols").append(b)});
 
-initTracks();setSize(1280,720);applyLang();autoLoad();
+initTracks();setSize(1280,720);applyLang();window.LOADP=autoLoad();
 })();
 </script>
 <script src="ads-config.js"></script><script src="ads.js"></script>

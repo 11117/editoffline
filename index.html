@@ -321,7 +321,7 @@ if(!st.get("consent"))$("#cookie").style.display="flex";else if(st.get("consent"
 
 /* ===== Tabs ===== */
 $$("#seg button").forEach(b=>b.onclick=()=>{
- if(b.dataset.nav){Promise.race([flushSave(),new Promise(r=>setTimeout(r,6000))]).catch(()=>{}).finally(()=>{location.href=b.dataset.nav});return}
+ if(b.dataset.nav){Promise.race([flushSave(),new Promise(r=>setTimeout(r,12000))]).catch(()=>{}).finally(()=>{try{if(XD.db)XD.db.close()}catch(e){}location.href=b.dataset.nav});return}
  const i=+b.dataset.v;$("#seg").style.setProperty("--i",i);
  $$("#seg button").forEach(x=>x.classList.toggle("on",x===b));
  ["#vE","#vC","#vP","#vQ"].forEach((s,j)=>$(s).classList.toggle("on",j===i));
@@ -869,7 +869,8 @@ const XD={db:null,open(){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=
  keys(){return XD.op("readonly",s=>s.getAllKeys())},get(k){return XD.op("readonly",s=>s.get(k))},set(k,v){return XD.op("readwrite",s=>s.put(v,k))},del(k){return XD.op("readwrite",s=>s.delete(k))}};
 let svT=0,svReady=false,svBusy=null;const savedB=new Map();
 function schedSave(){if(!svReady)return;clearTimeout(svT);svT=setTimeout(saveE,300)}
-function flushSave(){clearTimeout(svT);return svReady?saveE():Promise.resolve()}
+let toolBusy=Promise.resolve();
+function flushSave(){clearTimeout(svT);if(!svReady)return Promise.resolve();try{chkTools()}catch(e){}return Promise.all([saveE(),toolBusy]).then(()=>{})}
 async function saveE(){if(!XD.db)return;if(svBusy)await svBusy;svBusy=(async()=>{try{
  if(!G.L.length||!G.W){for(const k of(await XD.keys())||[])if(k==="ed"||String(k).startsWith("eb:")||String(k).startsWith("ed:"))await XD.del(k);savedB.clear();return}
  const used=new Set(),recs=[];
@@ -901,8 +902,10 @@ addEventListener("pagehide",()=>{saveUi();flushSave()});
 let toolSig="";const fsig=f=>f?f.name+":"+f.size:"";
 const tSig=()=>JSON.stringify([CF.map(fsig),(P[0]||[]).map(fsig),(P[1]||[]).map(fsig),fsig(P[2]),P.n,P.tab,P.z]);
 function chkTools(){if(!svReady||!XD.db)return;const sg=tSig();if(sg===toolSig)return;toolSig=sg;
- if(CF.length)Promise.all(CF.map(fRec)).then(a=>XD.set("cf",{files:a}));else XD.del("cf");
- if((P[0]||[]).length||(P[1]||[]).length||P[2])Promise.all([...P[0],...P[1],...(P[2]?[P[2]]:[])].map(fRec)).then(a=>{const n0=P[0].length,n1=P[1].length;XD.set("pf",{a:a.slice(0,n0),b:a.slice(n0,n0+n1),c:P[2]?a[n0+n1]:null,n:P.n||0,tab:P.tab||0,z:P.z||60})});else XD.del("pf")}
+ const w=[];
+ if(CF.length)w.push(Promise.all(CF.map(fRec)).then(a=>XD.set("cf",{files:a})));else w.push(XD.del("cf"));
+ if((P[0]||[]).length||(P[1]||[]).length||P[2])w.push(Promise.all([...P[0],...P[1],...(P[2]?[P[2]]:[])].map(fRec)).then(a=>{const n0=P[0].length,n1=P[1].length;return XD.set("pf",{a:a.slice(0,n0),b:a.slice(n0,n0+n1),c:P[2]?a[n0+n1]:null,n:P.n||0,tab:P.tab||0,z:P.z||60})}));else w.push(XD.del("pf"));
+ toolBusy=toolBusy.then(()=>Promise.all(w)).catch(()=>{})}
 async function loadTools(){const c=await XD.get("cf");if(c&&c.files&&c.files.length){CF.push(...c.files.map(fFile));$("#stC").classList.add("has");try{convertAll()}catch(e){console.error(e)}}
  const q=await XD.get("pf");if(q){P[0]=(q.a||[]).map(fFile);P[1]=(q.b||[]).map(fFile);P[2]=q.c?fFile(q.c):null;P.n=q.n||0;P.tab=q.tab||0;if(q.z)P.z=q.z;try{buildPdfSub()}catch(e){console.error(e)}}toolSig=tSig()}
 (async()=>{try{if(await XD.open()){await loadE();await loadTools()}}catch(e){console.error(e)}svReady=true;setTimeout(loadUi,0);setInterval(chkTools,1500)})();
