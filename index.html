@@ -862,6 +862,8 @@ $("#qbc").onclick=()=>cam(qshow,true);
 $("#qcp").onclick=()=>{const v=$("#qres").value;if(v&&navigator.clipboard)navigator.clipboard.writeText(v).then(()=>toast(t("copy")+" ✓"),()=>{})};
 
 /* ===== automatikus mentés: képszerkesztő projekt + eszközbeállítások (csak a böngészőben, helyben) ===== */
+const fRec=async f=>({ab:await f.arrayBuffer(),type:f.type,name:f.name,lm:f.lastModified});
+const fFile=r=>r&&r.ab?new File([r.ab],r.name||"file",{type:r.type||"",lastModified:r.lm||Date.now()}):r;
 const XD={db:null,open(){return new Promise(ok0=>{let d=0;const ok=v=>{if(!d){d=1;ok0(v)}};setTimeout(()=>ok(false),4000);try{const r=indexedDB.open("cs-index",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>{XD.db=r.result;ok(true)};r.onerror=r.onblocked=()=>ok(false)}catch(e){ok(false)}})},
  op(m,f){return new Promise(ok=>{try{const q=f(XD.db.transaction("kv",m).objectStore("kv"));q.onsuccess=()=>ok(q.result===undefined?0:q.result);q.onerror=()=>ok(null)}catch(e){ok(null)}})},
  keys(){return XD.op("readonly",s=>s.getAllKeys())},get(k){return XD.op("readonly",s=>s.get(k))},set(k,v){return XD.op("readwrite",s=>s.put(v,k))},del(k){return XD.op("readwrite",s=>s.delete(k))}};
@@ -873,14 +875,14 @@ async function saveE(){if(!XD.db)return;if(svBusy)await svBusy;svBusy=(async()=>
  const used=new Set(),recs=[];
  for(const l of G.L){const o={...l};delete o.img;delete o.file;l.pk=l.pk||("p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7));o.pk=l.pk;
   if(l.t==="i"){const key=(l.dr?"ed:":"eb:")+l.pk;used.add(key);
-   if(l.dr){const b=await new Promise(r=>l.img.toBlob(r,"image/png"));if(b)await XD.set(key,b)}
-   else if(l.file&&savedB.get(key)!==l.file){if(await XD.set(key,l.file)!==null)savedB.set(key,l.file)}}
+   if(l.dr){const b=await new Promise(r=>l.img.toBlob(r,"image/png"));if(b)await XD.set(key,await fRec(b))}
+   else if(l.file&&savedB.get(key)!==l.file){if(await XD.set(key,await fRec(l.file))!==null)savedB.set(key,l.file)}}
   recs.push(JSON.parse(JSON.stringify(o)))}
  await XD.set("ed",{W:G.W,H:G.H,bg:G.bg,ar:G.ar,rot:G.rot,sel:G.sel,z:G.z,L:recs,uid});
  for(const k of [...savedB.keys()])if(!used.has(k)){await XD.del(k);savedB.delete(k)}
  }catch(e){console.error(e)}})();return svBusy}
 async function loadE(){const r=await XD.get("ed");if(!r||!r.L||!r.L.length)return;const L2=[];
- for(const o of r.L){const l={...o};if(l.t==="i"){const key=(l.dr?"ed:":"eb:")+l.pk,b=await XD.get(key);if(!b)continue;
+ for(const o of r.L){const l={...o};if(l.t==="i"){const key=(l.dr?"ed:":"eb:")+l.pk,b=fFile(await XD.get(key));if(!b)continue;
    if(l.dr){const im=await loadImg(b),c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);l.img=c}
    else{l.img=await loadImg(b);l.file=b;savedB.set(key,b)}}
   L2.push(l)}
@@ -899,10 +901,10 @@ addEventListener("pagehide",()=>{saveUi();flushSave()});
 let toolSig="";const fsig=f=>f?f.name+":"+f.size:"";
 const tSig=()=>JSON.stringify([CF.map(fsig),(P[0]||[]).map(fsig),(P[1]||[]).map(fsig),fsig(P[2]),P.n,P.tab,P.z]);
 function chkTools(){if(!svReady||!XD.db)return;const sg=tSig();if(sg===toolSig)return;toolSig=sg;
- if(CF.length)XD.set("cf",{files:CF.slice()});else XD.del("cf");
- if((P[0]||[]).length||(P[1]||[]).length||P[2])XD.set("pf",{a:P[0].slice(),b:P[1].slice(),c:P[2]||null,n:P.n||0,tab:P.tab||0,z:P.z||60});else XD.del("pf")}
-async function loadTools(){const c=await XD.get("cf");if(c&&c.files&&c.files.length){CF.push(...c.files);$("#stC").classList.add("has");try{convertAll()}catch(e){console.error(e)}}
- const q=await XD.get("pf");if(q){P[0]=q.a||[];P[1]=q.b||[];P[2]=q.c||null;P.n=q.n||0;P.tab=q.tab||0;if(q.z)P.z=q.z;try{buildPdfSub()}catch(e){console.error(e)}}toolSig=tSig()}
+ if(CF.length)Promise.all(CF.map(fRec)).then(a=>XD.set("cf",{files:a}));else XD.del("cf");
+ if((P[0]||[]).length||(P[1]||[]).length||P[2])Promise.all([...P[0],...P[1],...(P[2]?[P[2]]:[])].map(fRec)).then(a=>{const n0=P[0].length,n1=P[1].length;XD.set("pf",{a:a.slice(0,n0),b:a.slice(n0,n0+n1),c:P[2]?a[n0+n1]:null,n:P.n||0,tab:P.tab||0,z:P.z||60})});else XD.del("pf")}
+async function loadTools(){const c=await XD.get("cf");if(c&&c.files&&c.files.length){CF.push(...c.files.map(fFile));$("#stC").classList.add("has");try{convertAll()}catch(e){console.error(e)}}
+ const q=await XD.get("pf");if(q){P[0]=(q.a||[]).map(fFile);P[1]=(q.b||[]).map(fFile);P[2]=q.c?fFile(q.c):null;P.n=q.n||0;P.tab=q.tab||0;if(q.z)P.z=q.z;try{buildPdfSub()}catch(e){console.error(e)}}toolSig=tSig()}
 (async()=>{try{if(await XD.open()){await loadE();await loadTools()}}catch(e){console.error(e)}svReady=true;setTimeout(loadUi,0);setInterval(chkTools,1500)})();
 applyLang();
 })();

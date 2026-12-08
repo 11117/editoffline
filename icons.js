@@ -2,6 +2,7 @@
 (()=>{const I={
 play:"<path d='M7 4.5v15l12-7.5z' fill='currentColor' stroke='none'/>",
 pause:"<rect x='6' y='4.5' width='4' height='15' rx='1' fill='currentColor' stroke='none'/><rect x='14' y='4.5' width='4' height='15' rx='1' fill='currentColor' stroke='none'/>",
+flag:"<path d='M5 21V4M5 4h11l-2 4 2 4H5'/>",
 menu:"<path d='M4 7h16M4 12h16M4 17h16'/>",
 more:"<circle cx='5' cy='12' r='1.7' fill='currentColor'/><circle cx='12' cy='12' r='1.7' fill='currentColor'/><circle cx='19' cy='12' r='1.7' fill='currentColor'/>",
 zoomin:"<circle cx='10.5' cy='10.5' r='6.5'/><path d='M20 20l-4.8-4.8M10.5 8v5M8 10.5h5'/>",
