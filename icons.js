@@ -43,12 +43,19 @@ open:"<path d='M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-
  const ic=n=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),u=document.createElementNS("http://www.w3.org/2000/svg","use");s.setAttribute("class","i");u.setAttribute("href","#i-"+n);s.append(u);return s};
  const MAP={tabE:"image",tabC:"swap",tabP:"pdf",tabQ:"qr",tabV:"film",adBtn:"ad",addImg:"image",addTxt:"text",addWm:"drop",camE:"camera",camC:"camera",rot:"rot",ai:"wand",exp:"export",prE:"print",cdl:"save",dcO:"open",qm0:"qr",qm1:"qr",qdl:"save",qpr:"print",qbi:"image",qbc:"camera",qcp:"copy",snap:"camera"};
  const GL={"✕":"close","↑":"up","↓":"down","⧉":"copy","↔":"fliph","↕":"flipv","⟳":"rot","👁":"eye","🗑":"trash","↶":"undo","↷":"redo","—":"eyeoff"},PF={"✋ ":"select","✏ ":"brush","⌫ ":"eraser"};
- function scan(){document.querySelectorAll('.logo').forEach(b=>{if(!b.querySelector(':scope>svg.i'))b.prepend(ic('film'))});for(const k in MAP)document.querySelectorAll("[data-i='"+k+"'],#"+k).forEach(b=>{if(b.tagName==="BUTTON"&&!b.querySelector(":scope>svg.i"))b.prepend(ic(MAP[k]))});
-  document.querySelectorAll("button").forEach(b=>{if(b.querySelector(":scope>svg.i"))return;const x=b.textContent;
-   if(GL[x.trim()]&&b.children.length===0){b.textContent="";b.append(ic(GL[x.trim()]));return}
-   const p=PF[x.slice(0,2)];if(p&&b.children.length===0){b.textContent="";b.append(ic(p),document.createTextNode(" "+x.slice(2)))}})}
- let tm=0;new MutationObserver(()=>{if(!tm)tm=setTimeout(()=>{tm=0;scan()},30)}).observe(document.body,{childList:true,subtree:true,characterData:true});scan();
+ const ICB=b=>{if(b.querySelector(":scope>svg.i"))return;const k=b.dataset.i||b.id;if(k&&MAP[k]){b.prepend(ic(MAP[k]));return}const x=b.textContent;
+  if(GL[x.trim()]&&b.children.length===0){b.textContent="";b.append(ic(GL[x.trim()]));return}
+  const p=PF[x.slice(0,2)];if(p&&b.children.length===0){b.textContent="";b.append(ic(p),document.createTextNode(" "+x.slice(2)))}};
+ function scan(root){root=root||document;if(root.matches&&root.matches(".logo")&&!root.querySelector(":scope>svg.i"))root.prepend(ic("film"));
+  if(root.querySelectorAll)root.querySelectorAll(".logo").forEach(b=>{if(!b.querySelector(":scope>svg.i"))b.prepend(ic("film"))});
+  if(root.tagName==="BUTTON")ICB(root);if(root.querySelectorAll)root.querySelectorAll("button").forEach(ICB)}
+ /* a csere a mutáció mikrofeladatában fut (még a kirajzolás előtt), így a régi jel egy pillanatra sem látszik */
+ const obs=new MutationObserver(rs=>{const seen=new Set();for(const r of rs){const ns=r.type==="characterData"?[r.target]:[...r.addedNodes];for(let n of ns){if(n&&n.nodeType===3)n=n.parentNode;if(n&&n.nodeType===1&&!seen.has(n)){seen.add(n);scan(n)}}}obs.takeRecords()});
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});scan();
  const mob=()=>matchMedia("(max-width:899px)").matches,center=()=>{const b=document.querySelector(".seg button.on");if(b&&b.scrollIntoView)b.scrollIntoView({inline:"center",block:"nearest"})};
  /* iOS Safari: a címsor/eszköztár összecsukásához kis lefelé görgetés a betöltés után */
  const nudge=()=>{if(!mob())return;setTimeout(()=>{const mx=document.documentElement.scrollHeight-innerHeight;if(scrollY<30&&mx>60)scrollTo({top:Math.min(110,mx),behavior:"smooth"})},500)};
+ /* Android (Chrome): az első érintésre teljes képernyő, így eltűnik a címsor; ha a felhasználó kilép belőle, nem kérjük újra */
+ if(/Android/i.test(navigator.userAgent)&&mob()){const fr=()=>{try{if(document.fullscreenElement||sessionStorage.getItem("cs.nofs"))return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
+  document.addEventListener("pointerup",fr,{once:true,passive:true});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement)sessionStorage.setItem("cs.nofs","1")}catch(e){}})}
  addEventListener("load",()=>{center();nudge()});document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".seg button"))setTimeout(center,350)});setTimeout(center,200)})();
