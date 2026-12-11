@@ -125,13 +125,13 @@ input[type=color]{width:100%;min-width:40px;height:34px;padding:2px;border:1px s
 .vwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
 .vtop{flex:1 1 0;min-height:140px;display:flex;gap:8px}
 #stV{flex:1;min-width:0;min-height:0}
-#cwr{position:relative;margin:auto;display:block;flex:none}
+#cwr{position:relative;margin:auto;display:block;flex:none}#cropH{position:absolute;left:0;top:0;width:0;height:0;z-index:4}.ch{position:absolute;display:none;width:16px;height:16px;margin:-8px 0 0 -8px;background:#f59e0b;border:2px solid #fff;border-radius:4px;touch-action:none;cursor:crosshair;box-sizing:border-box}#bCrop.on{outline:2px solid #8b5cf6}
 #cvs{max-width:none!important;max-height:none!important}
 #sel{display:none;position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px #000;pointer-events:none;box-sizing:border-box;z-index:3}
 #sel .h{position:absolute;width:16px;height:16px;background:#fff;border:3px solid #6366f1;border-radius:50%;pointer-events:auto;touch-action:none;box-sizing:border-box}
 #sel .h[data-p=nw]{left:-9px;top:-9px;cursor:nwse-resize}#sel .h[data-p=ne]{right:-9px;top:-9px;cursor:nesw-resize}#sel .h[data-p=sw]{left:-9px;bottom:-9px;cursor:nesw-resize}#sel .h[data-p=se]{right:-9px;bottom:-9px;cursor:nwse-resize}
 #dock{flex:none;width:330px;display:flex;flex-direction:column;background:var(--p);border:1px solid rgba(255,255,255,.06);border-radius:12px;min-height:0;overflow:hidden}
-#dtabs{display:flex;gap:4px;padding:6px 6px 0}#dtabs button{flex:1;padding:6px 4px;font-size:12px}#dtabs button.on{outline:2px solid #8b5cf6}
+#dtabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px 6px 0}#dtabs button{flex:1 1 auto;min-width:0;padding:6px 8px;font-size:12px}#dtabs button.on{outline:2px solid #8b5cf6}
 .dp{display:none;flex:1;min-height:0;overflow:auto;padding:10px;flex-direction:column;gap:8px}.dp.on{display:flex}
 .dp select,.dp input[type=text],.dp textarea{max-width:100%}
 #lib{display:flex;flex-direction:column;gap:6px}
@@ -238,12 +238,12 @@ body.land .pbar button,.pbar button{padding:6px 7px}
 </defs></svg>
 <section class="view on" id="vV"><div class="vwrap">
  <div class="vtop">
-  <div id="pvwrap"><div class="stage has" id="stV" style="cursor:pointer"><span id="vEm" data-i="vDrop"></span><div id="cwr"><canvas id="cvs" width="1280" height="720" style="display:block"></canvas><div id="sel"><i class="h" data-p="nw"></i><i class="h" data-p="ne"></i><i class="h" data-p="sw"></i><i class="h" data-p="se"></i></div></div><div id="fsBar"><button id="fsP"><svg class="i"><use href="#i-play"/></svg></button><span id="fsT"></span><input type="range" id="fsR" min="0" max="1000" value="0"><button id="fsX"><svg class="i"><use href="#i-close"/></svg></button></div></div><div id="pvbar"><button id="hmb" class="ib" aria-label="menu"><svg class="i"><use href="#i-menu"/></svg></button><button id="bFs" class="ib" data-tt="cFs"><svg class="i"><use href="#i-full"/></svg></button><button id="bZi" class="ib" aria-label="Zoom +"><svg class="i"><use href="#i-zoomin"/></svg></button><button id="bZo" class="ib" aria-label="Zoom -"><svg class="i"><use href="#i-zoomout"/></svg></button></div></div>
+  <div id="pvwrap"><div class="stage has" id="stV" style="cursor:pointer"><span id="vEm" data-i="vDrop"></span><div id="cwr"><canvas id="cvs" width="1280" height="720" style="display:block"></canvas><div id="sel"><i class="h" data-p="nw"></i><i class="h" data-p="ne"></i><i class="h" data-p="sw"></i><i class="h" data-p="se"></i></div></div><div id="fsBar"><button id="fsP"><svg class="i"><use href="#i-play"/></svg></button><span id="fsT"></span><input type="range" id="fsR" min="0" max="1000" value="0"><button id="fsX"><svg class="i"><use href="#i-close"/></svg></button></div></div><div id="pvbar"><button id="hmb" class="ib" aria-label="menu"><svg class="i"><use href="#i-menu"/></svg></button><button id="bFs" class="ib" data-tt="cFs"><svg class="i"><use href="#i-full"/></svg></button><button id="bZi" class="ib" aria-label="Zoom +"><svg class="i"><use href="#i-zoomin"/></svg></button><button id="bZo" class="ib" aria-label="Zoom -"><svg class="i"><use href="#i-zoomout"/></svg></button><button id="bCrop" class="ib" data-tt="cropT"><svg class="i"><use href="#i-crop"/></svg></button></div></div>
   <aside id="dock"><button id="dclose" class="ib" aria-label="close"><svg class="i"><use href="#i-close"/></svg></button>
    <div id="dtabs"><button class="on ib" data-d="dM"><svg class="i"><use href="#i-film"/></svg><span data-i="dkM"></span></button><button class="ib" data-d="dF"><svg class="i"><use href="#i-wand"/></svg><span data-i="dkF"></span></button><button class="ib" data-d="dP"><svg class="i"><use href="#i-sliders"/></svg><span data-i="dkP"></span></button><button class="ib" data-d="dE"><svg class="i"><use href="#i-export"/></svg><span data-i="dkE"></span></button></div>
    <div class="dp on" id="dM"><button class="pri" id="bAdd" data-i="lbAdd"></button><div id="lib"></div></div>
-   <div class="dp" id="dF"><div class="fsub"><button class="ib on" data-fs="fxT"><svg class="i"><use href="#i-text"/></svg><span data-i="fxSubT"></span></button><button class="ib" data-fs="fxB"><svg class="i"><use href="#i-wand"/></svg><span data-i="fxSubB"></span></button></div>
-    <div class="fp on" id="fxT"><p class="mut" data-i="fxTInfo"></p><button id="bTxt" class="ib pri"><svg class="i"><use href="#i-text"/></svg><span data-i="fxAddT"></span></button></div>
+   <div class="dp" id="dF"><div class="fsub"><button class="ib on" data-fs="fxV"><svg class="i"><use href="#i-wand"/></svg><span data-i="fxSubV"></span></button><button class="ib" data-fs="fxX"><svg class="i"><use href="#i-swap"/></svg><span data-i="fxSubX"></span></button><button class="ib" data-fs="fxT"><svg class="i"><use href="#i-text"/></svg><span data-i="fxSubT"></span></button><button class="ib" data-fs="fxA"><svg class="i"><use href="#i-music"/></svg><span data-i="fxSubA"></span></button><button class="ib" data-fs="fxB"><svg class="i"><use href="#i-wand"/></svg><span data-i="fxSubB"></span></button></div>
+    <div class="fp" id="fxT"><p class="mut" data-i="fxTInfo"></p><button id="bTxt" class="ib pri"><svg class="i"><use href="#i-text"/></svg><span data-i="fxAddT"></span></button></div>
     <div class="fp" id="fxB"><p class="mut" data-i="fxBgInfo"></p><div class="row"><label data-i="fxTolL"></label><input type="range" id="fxTol" min="10" max="120" value="48"></div><label><input type="checkbox" id="fxSm" checked> <span data-i="fxSmL"></span></label><div class="row"><button id="fxApply" class="ib pri"><svg class="i"><use href="#i-wand"/></svg><span data-i="fxApp"></span></button><button id="fxClear" class="ib"><svg class="i"><use href="#i-close"/></svg><span data-i="fxClr"></span></button></div></div></div>
    <div class="dp" id="dP"><p class="mut" id="pNone" data-i="pNone"></p>
     <div class="row" id="insp" style="display:none"><span id="iTxW" style="display:contents"><textarea id="iTx" rows="3" maxlength="300"></textarea><input type="color" id="iCo"><select id="iFo" aria-label="font"></select><label><input type="checkbox" id="iBd"> <span data-i="tBd"></span></label><input type="range" id="iSz" min="10" max="400" aria-label="size"></span><span id="iScW" style="display:contents"><label data-i="tSc"></label><input type="range" id="iSc" min="10" max="300"></span><label>X</label><input type="range" id="iX" min="-100" max="100"><label>Y</label><input type="range" id="iY" min="-100" max="100"></div>
@@ -572,7 +572,7 @@ $("#tlin").onpointermove=e=>{if(T.seek){if(e.pointerType==="mouse"&&!e.buttons)T
 /* ---- előzmények: vissza / előre ---- */
 const H={u:[],r:[],t:0};
 function hSnap(){return JSON.stringify({w:T.W,h:T.H,nid:T.nid,tracks:T.tracks.map(k=>({id:k.id,t:k.t,n:k.n,off:k.off,vol:k.vol})),
- clips:T.clips.map(c=>({id:c.id,tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo,fx:c.fx,mk:c.mk,op:c.op,an:c.an,flx:c.flx,fly:c.fly,f:c.f,cr:c.cr})),marks:T.marks,mmk:MMK2()})}
+ clips:T.clips.map(c=>({id:c.id,tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo,fx:c.fx,mk:c.mk,op:c.op,an:c.an,flx:c.flx,fly:c.fly,f:c.f,cr:c.cr,vx:c.vx,ti:c.ti,to:c.to})),marks:T.marks,mmk:MMK2()})}
 function hBtn(){$("#bUndo").disabled=!H.u.length;$("#bRedo").disabled=!H.r.length}
 function hPush(s){s=s||hSnap();if(H.u[H.u.length-1]===s)return;H.u.push(s);if(H.u.length>100)H.u.shift();H.r=[];hBtn()}
 function hGest(){const n=performance.now();if(n-H.t>800)hPush();H.t=n}
@@ -656,6 +656,14 @@ function syncClips(){
  for(const c of T.clips){const e=c.el;if(!e||on.has(e))continue;if(!e.paused)e.pause();if(e.playbackRate!==1)e.playbackRate=1}
  if(T.play)for(const[e,c]of pre){if(!on.has(e)&&!e.seeking&&Math.abs(e.currentTime-c.in)>.1)e.currentTime=c.in}}
 const srcOf=c=>{if(c.k==="i"){const s2=T.media[c.mid].src;if(!s2)return null;return[s2,s2.naturalWidth||s2.width,s2.naturalHeight||s2.height]}const e=c.el;if(viaWc(c)){const st=wcSt(c),f=st.cur;if(!f)return null;const r=st.d.rot;return[f,r%180?f.displayHeight:f.displayWidth,r%180?f.displayWidth:f.displayHeight,r]}return e&&e.readyState>=2?[e,e.videoWidth||16,e.videoHeight||9]:null};
+/* áttűnések: bevezető (ti) / kivezető (to) animáció a klip elején / végén */
+function trnf(c,tt){let a=1,ox=0,oy=0,zs=1,wp=null;
+ const ap=(tr,p)=>{if(!tr||p>=1)return;const e=p*p*(3-2*p);switch(tr.t){case"fade":a*=e;break;case"slideL":ox-=(1-e)*T.W;break;case"slideR":ox+=(1-e)*T.W;break;case"slideU":oy-=(1-e)*T.H;break;case"slideD":oy+=(1-e)*T.H;break;case"zoom":zs*=.3+.7*e;a*=e;break;case"wipeL":wp=[0,0,e,1];break;case"wipeR":wp=[1-e,0,1,1];break}};
+ if(c.ti&&c.ti.d>0)ap(c.ti,Math.max(0,Math.min(1,(tt-c.start)/c.ti.d)));
+ if(c.to&&c.to.d>0)ap(c.to,Math.max(0,Math.min(1,(c.start+c.dur-tt)/c.to.d)));
+ return{a,ox,oy,zs,wp}}
+let GRC=null;const grainC=()=>{if(GRC)return GRC;GRC=document.createElement("canvas");GRC.width=GRC.height=128;const g=GRC.getContext("2d"),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);return GRC};
+const PXC=document.createElement("canvas"),PXG=PXC.getContext("2d");
 const NOCR=[0,0,0,0],FDEF=[100,100,100,0,0,0],fAny=f=>!!f&&(f[0]!==100||f[1]!==100||f[2]!==100||f[3]!==0||f[4]!==0||f[5]!==0);
 const HASF=("filter" in CanvasRenderingContext2D.prototype);
 function pix(y,c,f){
@@ -683,21 +691,28 @@ function paint(gx,sc,src,tt,bbOn){
    ls.forEach((l,j)=>gx.fillText(l,cx,cy+j*lh));gx.shadowBlur=0;
    if(bbOn){let mw=20;for(const l of ls)mw=Math.max(mw,gx.measureText(l).width);c.bb={x:cx-mw/2-6,y:cy-lh/2,w:mw+12,h:ls.length*lh}}continue}
   const q=src(c);if(!q)continue;const[im,vw,vh,rt]=q,kk=Math.min(w/vw,h/vh)*c.sc/100,dw=vw*kk,dh=vh*kk,x=(w-dw)/2+c.px*w/100,y=(h-dh)/2+c.py*h/100;
-  const cr=c.cr||NOCR,an=c.an||0,flx=c.flx||1,fly=c.fly||1,f=c.f,hf=fAny(f),mx2=x+dw/2,my2=y+dh/2,still=c.k==="i",rw=rt%180?vh:vw,rh=rt%180?vw:vh;
-   gx.save();gx.globalAlpha=gx.globalAlpha*(c.op==null?1:c.op/100);
+  const cr=c.cr||NOCR,an=c.an||0,flx=c.flx||1,fly=c.fly||1,f=c.f,vx=c.vx,hf=fAny(f),mx2=x+dw/2,my2=y+dh/2,still=c.k==="i",rw=rt%180?vh:vw,rh=rt%180?vw:vh;
+   gx.save();gx.globalAlpha=gx.globalAlpha*(c.op==null?1:c.op/100);const tn=trnf(c,tt);gx.globalAlpha*=tn.a;if(tn.ox||tn.oy)gx.translate(tn.ox,tn.oy);if(tn.zs!==1){gx.translate(mx2,my2);gx.scale(tn.zs,tn.zs);gx.translate(-mx2,-my2)}
    if(an||flx!==1||fly!==1){gx.translate(mx2,my2);if(an)gx.rotate(an*Math.PI/180);gx.scale(flx,fly);gx.translate(-mx2,-my2)}
    if(cr[0]||cr[1]||cr[2]||cr[3]){gx.beginPath();gx.rect(x+dw*cr[0]/100,y+dh*cr[1]/100,dw*(1-(cr[0]+cr[2])/100),dh*(1-(cr[1]+cr[3])/100));gx.clip()}
+   if(tn.wp){gx.beginPath();gx.rect(x+dw*tn.wp[0],y+dh*tn.wp[1],dw*(tn.wp[2]-tn.wp[0]),dh*(tn.wp[3]-tn.wp[1]));gx.clip()}
    if(hf&&HASF)gx.filter="brightness("+f[0]+"%) contrast("+f[1]+"%) saturate("+f[2]+"%) blur("+f[3]*sc+"px) grayscale("+f[4]+"%) sepia("+f[5]+"%)";
    if(c.fx&&c.fx.bg)fxDraw(gx,im,rt,x,y,dw,dh,sc,c);
+   else if(vx&&vx.px>0){const n=1+vx.px/5,tw=Math.max(2,Math.round(dw*sc/n)),th=Math.max(2,Math.round(dh*sc/n));if(PXC.width!==tw||PXC.height!==th){PXC.width=tw;PXC.height=th}PXG.clearRect(0,0,tw,th);PXG.imageSmoothingQuality="high";
+    if(rt){PXG.save();PXG.translate(tw/2,th/2);PXG.rotate(rt*Math.PI/180);const a3=rt%180?th:tw,b3=rt%180?tw:th;PXG.drawImage(im,-a3/2,-b3/2,a3,b3);PXG.restore()}else PXG.drawImage(hq(im,vw,vh,tw,th,still),0,0,tw,th);
+    gx.imageSmoothingEnabled=false;gx.drawImage(PXC,x,y,dw,dh);gx.imageSmoothingEnabled=true}
    else if(hf&&!HASF){const k2=Math.min(1,960/Math.max(dw*sc,dh*sc)),tw=Math.max(8,Math.round(dw*sc*k2)),th=Math.max(8,Math.round(dh*sc*k2));if(FLC.width!==tw||FLC.height!==th){FLC.width=tw;FLC.height=th}FLG.clearRect(0,0,tw,th);
     if(rt){FLG.save();FLG.translate(tw/2,th/2);FLG.rotate(rt*Math.PI/180);const a3=rt%180?th:tw,b3=rt%180?tw:th;FLG.drawImage(im,-a3/2,-b3/2,a3,b3);FLG.restore()}else FLG.drawImage(hq(im,vw,vh,tw,th,still),0,0,tw,th);
     pix(FLG,FLC,f);gx.drawImage(FLC,x,y,dw,dh)}
    else if(rt){gx.save();gx.translate(x+dw/2,y+dh/2);gx.rotate(rt*Math.PI/180);const a2=rt%180?dh:dw,b2=rt%180?dw:dh;gx.drawImage(hq(im,rw,rh,a2*sc,b2*sc,false),-a2/2,-b2/2,a2,b2);gx.restore()}
    else gx.drawImage(hq(im,vw,vh,dw*sc,dh*sc,still),x,y,dw,dh);
+   if(vx&&(vx.vg>0||vx.gr>0)){if(HASF)gx.filter="none";
+    if(vx.vg>0){const g=gx.createRadialGradient(mx2,my2,Math.min(dw,dh)*.2,mx2,my2,Math.max(dw,dh)*.75);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,"+(vx.vg/100*.9)+")");gx.fillStyle=g;gx.fillRect(x,y,dw,dh)}
+    if(vx.gr>0){gx.save();gx.globalAlpha=gx.globalAlpha*vx.gr/100*.4;gx.globalCompositeOperation="overlay";const rx0=(Math.random()*128)|0,ry0=(Math.random()*128)|0;gx.translate(rx0,ry0);gx.fillStyle=gx.createPattern(grainC(),"repeat");gx.fillRect(x-rx0,y-ry0,dw,dh);gx.restore()}}
    gx.restore();
    if(bbOn){const rx=x+dw*cr[0]/100,ry=y+dh*cr[1]/100,rw2=dw*(1-(cr[0]+cr[2])/100),rh2=dh*(1-(cr[1]+cr[3])/100),aa=an*Math.PI/180,co=Math.cos(aa),si=Math.sin(aa);let X0=1e9,Y0=1e9,X1=-1e9,Y1=-1e9;
     for(const[u,v]of[[rx,ry],[rx+rw2,ry],[rx+rw2,ry+rh2],[rx,ry+rh2]]){const ddx=(u-mx2)*flx,ddy=(v-my2)*fly,qx=mx2+ddx*co-ddy*si,qy=my2+ddx*si+ddy*co;X0=Math.min(X0,qx);X1=Math.max(X1,qx);Y0=Math.min(Y0,qy);Y1=Math.max(Y1,qy)}
-    c.bb={x:X0,y:Y0,w:X1-X0,h:Y1-Y0,px:mx2,py:my2}}}}
+    c.bb={x:X0,y:Y0,w:X1-X0,h:Y1-Y0,px:mx2,py:my2};c.fb={x,y,w:dw,h:dh,mx:mx2,my:my2}}}}
 let dlT=0,dv=-1,dtt=-1;
 function draw(now){
  if(!T.play&&!T.pend&&T.ver===dv&&T.t===dtt)return;
@@ -923,7 +938,7 @@ async function saveProj(){
  try{const ids=[...new Set(T.clips.filter(c=>c.mid).map(c=>c.mid))];
   const pj={v:3,marks:T.marks.slice(0,500),name:String($("#pn").value||"").slice(0,60),w:T.W,h:T.H,tracks:T.tracks.map(k=>({id:k.id,t:k.t,n:k.n,off:k.off,vol:k.vol})),
    media:ids.map(id=>{const m=T.media[id];return{id,name:m.name,type:m.type,mime:m.blob.type,f:"media/"+id+"_"+safe(m.name),marks:(m.marks||[]).slice(0,500)}}),
-   clips:T.clips.map(c=>({tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo,fx:c.fx,mk:c.mk,op:c.op,an:c.an,flx:c.flx,fly:c.fly,f:c.f,cr:c.cr}))};
+   clips:T.clips.map(c=>({tr:c.tr,k:c.k,mid:c.mid,in:c.in,dur:c.dur,start:c.start,lk:c.lk,sc:c.sc,px:c.px,py:c.py,txt:c.txt,col:c.col,fo:c.fo,sz:c.sz,bd:c.bd,vl:c.vl,fdi:c.fdi,fdo:c.fdo,fx:c.fx,mk:c.mk,op:c.op,an:c.an,flx:c.flx,fly:c.fly,f:c.f,cr:c.cr,vx:c.vx,ti:c.ti,to:c.to}))};
   dl(await zipMake([{name:"project.json",data:JSON.stringify(pj,null,1)},...pj.media.map(m=>({name:m.f,data:T.media[m.id].blob}))]),(fname($("#pn").value)||"project")+".cproj")}catch(e){console.error(e);toast(t("pFail"))}}
 const num=v=>typeof v==="number"&&isFinite(v)&&v>=0,cl=(v,a,b2)=>Math.max(a,Math.min(b2,+v||0));
 const mkOk=a=>Array.isArray(a)?a.slice(0,500).filter(x=>x&&num(x.t)&&MCOL.includes(x.c)).map(x=>({t:+x.t,c:x.c})):[];
@@ -944,6 +959,8 @@ async function openProj(f){try{if(window.LOADP)await window.LOADP}catch(e){}clea
     if(c.k==="x"&&Array.isArray(c.mk))o.mk=mkOk(c.mk);
     if(c.op!=null)o.op=cl(c.op,0,100);if(c.an)o.an=cl(c.an,-180,180);if(c.flx===-1)o.flx=-1;if(c.fly===-1)o.fly=-1;
     if(Array.isArray(c.f)&&c.f.length===6)o.f=c.f.map((v,i)=>cl(v,0,[200,200,200,10,100,100][i]));if(Array.isArray(c.cr)&&c.cr.length===4)o.cr=c.cr.map(v=>cl(v,0,90));
+    if(c.vx&&typeof c.vx==="object")o.vx={vg:cl(c.vx.vg,0,100),px:cl(c.vx.px,0,100),gr:cl(c.vx.gr,0,100)};
+    {const TT=["fade","slideL","slideR","slideU","slideD","zoom","wipeL","wipeR"];if(c.ti&&TT.includes(c.ti.t))o.ti={t:c.ti.t,d:cl(c.ti.d||1,.1,5)};if(c.to&&TT.includes(c.to.t))o.to={t:c.to.t,d:cl(c.to.d||1,.1,5)}}
     if(c.k==="x"){o.txt=String(c.txt||"").slice(0,300);o.col=/^#[0-9a-f]{6}$/i.test(c.col)?c.col:"#ffffff";o.fo=FONTS.includes(c.fo)?c.fo:"Arial";o.sz=cl(c.sz||80,10,400);o.bd=!!c.bd}
     else{if(!map[c.mid])continue;o.mid=map[c.mid]}
     addClip(o)}
@@ -994,7 +1011,7 @@ $("#iFlx").onclick=()=>imgAct(c=>{c.flx=(c.flx||1)*-1},false);$("#iFly").onclick
 for(let j=0;j<6;j++)mkRow("iF"+j,"pFlt",j,0,FM[j],(c,v)=>{c.f=(c.f||FDEF).slice();c.f[j]=v});
 for(let j=0;j<4;j++)mkRow("iC"+j,"pCrp",j,0,90,(c,v,inp)=>{c.cr=(c.cr||[0,0,0,0]).slice();c.cr[j]=Math.min(v,95-c.cr[(j+2)%4]);inp.value=c.cr[j]});
 function inspLbl(){IW.querySelectorAll("label[data-k]").forEach(l=>{const a=t(l.dataset.k);l.textContent=l.dataset.j!=null?(a.split("|")[+l.dataset.j]||""):a});const fl=t("pFlip").split("|");$("#iFlx").title=fl[0];$("#iFly").title=fl[1]}
-function syncImg(c){if(!c||!$("#iOp"))return;$("#iOp").value=c.op==null?100:c.op;$("#iAn").value=c.an||0;(c.f||FDEF).forEach((v,j)=>{$("#iF"+j).value=v});(c.cr||NOCR).forEach((v,j)=>{$("#iC"+j).value=v})}
+function syncImg(c){if(!c||!$("#iOp"))return;$("#iOp").value=c.op==null?100:c.op;$("#iAn").value=c.an||0;(c.f||FDEF).forEach((v,j)=>{$("#iF"+j).value=v});(c.cr||NOCR).forEach((v,j)=>{$("#iC"+j).value=v});if(window.fxSync)window.fxSync(c)}
 $("#iTx").oninput=sel2((c,i)=>{c.txt=i.value.slice(0,300);if(c.dom&&c.dom.firstChild)c.dom.firstChild.nodeValue=c.txt});$("#iCo").oninput=sel2((c,i)=>c.col=i.value);
 $("#iFo").onchange=sel2((c,i)=>c.fo=i.value);$("#iSz").oninput=sel2((c,i)=>c.sz=+i.value);$("#iBd").onchange=sel2((c,i)=>c.bd=i.checked);
 $("#iFo").innerHTML=FONTS.map(f=>"<option>"+f+"</option>").join("");
@@ -1012,11 +1029,11 @@ const NB={en:{xFb:"Fallback mode (real-time, lower quality)",xWa:"audio could no
 for(const l in NB)Object.assign(L[l],NB[l]);
 const ND={hu:{lbMiss:"Hiányzik – töltsd be újra ugyanezt a fájlt",xMiss:"Hiányzó média van a projektben – előbb töltsd be újra a fájlokat (ugyanazzal a névvel)"},en:{lbMiss:"Missing – add the same file again",xMiss:"The project has missing media – add the files again first (same names)"},de:{lbMiss:"Fehlt – dieselbe Datei erneut hinzufügen",xMiss:"Fehlende Medien im Projekt – Dateien zuerst erneut hinzufügen (gleiche Namen)"},fr:{lbMiss:"Manquant – ajoutez à nouveau le même fichier",xMiss:"Médias manquants – ajoutez d'abord les fichiers (mêmes noms)"},es:{lbMiss:"Falta – añade de nuevo el mismo archivo",xMiss:"Faltan medios en el proyecto – añade primero los archivos (mismos nombres)"}};
 for(const l in ND)Object.assign(L[l],ND[l]);
-const NE={hu:{dkF:"Effektek",fxSubT:"Szöveg",fxSubB:"Háttér",fxTInfo:"Szöveg a lejátszófej helyére; a szerkesztés a Tulajdonságok fülön.",fxAddT:"Szöveg hozzáadása",fxBgInfo:"Háttéreltávolítás a kijelölt képeken és videókon (egyszínű háttérhez, helyben fut).",fxTolL:"Érzékenység",fxSmL:"Szélek simítása",fxApp:"Alkalmazás a kijelöltre",fxClr:"Effekt törlése",fxNone:"Jelölj ki egy képet vagy videót",cSel:"Kijelölés",cMark:"Jelölő",gMark:"Jelölők",xAo:"Hang: automatikus|Hang: tömörítetlen (PCM)"},
-en:{dkF:"Effects",fxSubT:"Text",fxSubB:"Background",fxTInfo:"Adds text at the playhead; edit it on the Properties tab.",fxAddT:"Add text",fxBgInfo:"Background removal on the selected images and videos (for plain backgrounds, runs locally).",fxTolL:"Sensitivity",fxSmL:"Smooth edges",fxApp:"Apply to selection",fxClr:"Remove effect",fxNone:"Select an image or video first",cSel:"Select",cMark:"Marker",gMark:"Markers",xAo:"Audio: auto|Audio: uncompressed (PCM)"},
-de:{dkF:"Effekte",fxSubT:"Text",fxSubB:"Hintergrund",fxTInfo:"Fügt Text an der Abspielposition ein; Bearbeitung unter Eigenschaften.",fxAddT:"Text hinzufügen",fxBgInfo:"Hintergrundentfernung für markierte Bilder und Videos (einfarbiger Hintergrund, lokal).",fxTolL:"Empfindlichkeit",fxSmL:"Kanten glätten",fxApp:"Auf Auswahl anwenden",fxClr:"Effekt entfernen",fxNone:"Zuerst ein Bild oder Video auswählen",cSel:"Auswahl",cMark:"Marker",gMark:"Marker",xAo:"Ton: automatisch|Ton: unkomprimiert (PCM)"},
-fr:{dkF:"Effets",fxSubT:"Texte",fxSubB:"Arrière-plan",fxTInfo:"Ajoute du texte à la tête de lecture ; modification dans Propriétés.",fxAddT:"Ajouter du texte",fxBgInfo:"Suppression d'arrière-plan sur les images et vidéos sélectionnées (fond uni, en local).",fxTolL:"Sensibilité",fxSmL:"Lisser les bords",fxApp:"Appliquer à la sélection",fxClr:"Retirer l'effet",fxNone:"Sélectionnez d'abord une image ou une vidéo",cSel:"Sélection",cMark:"Repère",gMark:"Repères",xAo:"Audio : auto|Audio : non compressé (PCM)"},
-es:{dkF:"Efectos",fxSubT:"Texto",fxSubB:"Fondo",fxTInfo:"Añade texto en la posición del cabezal; edítalo en Propiedades.",fxAddT:"Añadir texto",fxBgInfo:"Eliminación de fondo en las imágenes y vídeos seleccionados (fondo liso, en local).",fxTolL:"Sensibilidad",fxSmL:"Suavizar bordes",fxApp:"Aplicar a la selección",fxClr:"Quitar efecto",fxNone:"Selecciona primero una imagen o vídeo",cSel:"Selección",cMark:"Marcador",gMark:"Marcadores",xAo:"Audio: auto|Audio: sin comprimir (PCM)"}};
+const NE={hu:{dkF:"Effektek",fxSubV:"Videó FX",fxSubX:"Áttűnések",fxSubA:"Audió",vxL:"Fekete-fehér|Szépia|Élénk színek|Régi film|Vignetta|Pixelezés|Film-szemcse|Effektek törlése",trL:"Bevezető|Kivezető|Hossz (mp)|Nincs|Elhalványulás|Csúsztatás balról|Csúsztatás jobbról|Csúsztatás felülről|Csúsztatás alulról|Nagyítás|Letörlés balról|Letörlés jobbról",auL:"Hang beúsztatása (1 mp)|Hang kiúsztatása (1 mp)|Hang elnémítása|Hang visszakapcsolása|Jelölj ki egy hangsávot (vagy összekapcsolt videót)",cropT:"Körbevágás (húzd a fogantyúkat)",fxSubT:"Szöveg",fxSubB:"Háttér",fxTInfo:"Szöveg a lejátszófej helyére; a szerkesztés a Tulajdonságok fülön.",fxAddT:"Szöveg hozzáadása",fxBgInfo:"Háttéreltávolítás a kijelölt képeken és videókon (egyszínű háttérhez, helyben fut).",fxTolL:"Érzékenység",fxSmL:"Szélek simítása",fxApp:"Alkalmazás a kijelöltre",fxClr:"Effekt törlése",fxNone:"Jelölj ki egy képet vagy videót",cSel:"Kijelölés",cMark:"Jelölő",gMark:"Jelölők",xAo:"Hang: automatikus|Hang: tömörítetlen (PCM)"},
+en:{dkF:"Effects",fxSubV:"Video FX",fxSubX:"Transitions",fxSubA:"Audio",vxL:"Black & white|Sepia|Vivid|Old film|Vignette|Pixelate|Film grain|Clear effects",trL:"In|Out|Duration (s)|None|Fade|Slide left|Slide right|Slide up|Slide down|Zoom|Wipe left|Wipe right",auL:"Fade audio in (1 s)|Fade audio out (1 s)|Mute audio|Unmute audio|Select an audio clip (or a linked video)",cropT:"Crop (drag the handles)",fxSubT:"Text",fxSubB:"Background",fxTInfo:"Adds text at the playhead; edit it on the Properties tab.",fxAddT:"Add text",fxBgInfo:"Background removal on the selected images and videos (for plain backgrounds, runs locally).",fxTolL:"Sensitivity",fxSmL:"Smooth edges",fxApp:"Apply to selection",fxClr:"Remove effect",fxNone:"Select an image or video first",cSel:"Select",cMark:"Marker",gMark:"Markers",xAo:"Audio: auto|Audio: uncompressed (PCM)"},
+de:{dkF:"Effekte",fxSubV:"Video-FX",fxSubX:"Übergänge",fxSubA:"Audio",vxL:"Schwarzweiß|Sepia|Lebhaft|Alter Film|Vignette|Verpixeln|Filmkorn|Effekte entfernen",trL:"Einblenden|Ausblenden|Dauer (s)|Keine|Überblenden|Schieben links|Schieben rechts|Schieben oben|Schieben unten|Zoom|Wischen links|Wischen rechts",auL:"Ton einblenden (1 s)|Ton ausblenden (1 s)|Ton stummschalten|Ton einschalten|Audioclip (oder verknüpftes Video) auswählen",cropT:"Zuschneiden (Griffe ziehen)",fxSubT:"Text",fxSubB:"Hintergrund",fxTInfo:"Fügt Text an der Abspielposition ein; Bearbeitung unter Eigenschaften.",fxAddT:"Text hinzufügen",fxBgInfo:"Hintergrundentfernung für markierte Bilder und Videos (einfarbiger Hintergrund, lokal).",fxTolL:"Empfindlichkeit",fxSmL:"Kanten glätten",fxApp:"Auf Auswahl anwenden",fxClr:"Effekt entfernen",fxNone:"Zuerst ein Bild oder Video auswählen",cSel:"Auswahl",cMark:"Marker",gMark:"Marker",xAo:"Ton: automatisch|Ton: unkomprimiert (PCM)"},
+fr:{dkF:"Effets",fxSubV:"Effets vidéo",fxSubX:"Transitions",fxSubA:"Audio",vxL:"Noir et blanc|Sépia|Éclatant|Vieux film|Vignette|Pixeliser|Grain de film|Retirer les effets",trL:"Entrée|Sortie|Durée (s)|Aucune|Fondu|Glissement gauche|Glissement droite|Glissement haut|Glissement bas|Zoom|Balayage gauche|Balayage droite",auL:"Entrée audio en fondu (1 s)|Sortie audio en fondu (1 s)|Couper le son|Rétablir le son|Sélectionnez un clip audio (ou une vidéo liée)",cropT:"Recadrer (faites glisser les poignées)",fxSubT:"Texte",fxSubB:"Arrière-plan",fxTInfo:"Ajoute du texte à la tête de lecture ; modification dans Propriétés.",fxAddT:"Ajouter du texte",fxBgInfo:"Suppression d'arrière-plan sur les images et vidéos sélectionnées (fond uni, en local).",fxTolL:"Sensibilité",fxSmL:"Lisser les bords",fxApp:"Appliquer à la sélection",fxClr:"Retirer l'effet",fxNone:"Sélectionnez d'abord une image ou une vidéo",cSel:"Sélection",cMark:"Repère",gMark:"Repères",xAo:"Audio : auto|Audio : non compressé (PCM)"},
+es:{dkF:"Efectos",fxSubV:"Efectos de vídeo",fxSubX:"Transiciones",fxSubA:"Audio",vxL:"Blanco y negro|Sepia|Intenso|Película antigua|Viñeta|Pixelar|Grano de película|Quitar efectos",trL:"Entrada|Salida|Duración (s)|Ninguna|Fundido|Deslizar izquierda|Deslizar derecha|Deslizar arriba|Deslizar abajo|Zoom|Barrido izquierda|Barrido derecha",auL:"Fundido de entrada del audio (1 s)|Fundido de salida del audio (1 s)|Silenciar audio|Activar audio|Selecciona un clip de audio (o un vídeo enlazado)",cropT:"Recortar (arrastra los tiradores)",fxSubT:"Texto",fxSubB:"Fondo",fxTInfo:"Añade texto en la posición del cabezal; edítalo en Propiedades.",fxAddT:"Añadir texto",fxBgInfo:"Eliminación de fondo en las imágenes y vídeos seleccionados (fondo liso, en local).",fxTolL:"Sensibilidad",fxSmL:"Suavizar bordes",fxApp:"Aplicar a la selección",fxClr:"Quitar efecto",fxNone:"Selecciona primero una imagen o vídeo",cSel:"Selección",cMark:"Marcador",gMark:"Marcadores",xAo:"Audio: auto|Audio: sin comprimir (PCM)"}};
 for(const l in NE)Object.assign(L[l],NE[l]);
 const NC={hu:["Kettévágás","Törlés","Vissza","Előre","Mágnes","Kép+hang","Szöveg","Teljes képernyő","+ Videósáv","+ Hangsáv","Szerkesztés","Sávok","Elemek","Nézet"],en:["Split","Delete","Undo","Redo","Magnet","Link A/V","Text","Fullscreen","+ Video track","+ Audio track","Edit","Tracks","Elements","View"],de:["Teilen","Löschen","Zurück","Vor","Magnet","Bild+Ton","Text","Vollbild","+ Videospur","+ Tonspur","Bearbeiten","Spuren","Elemente","Ansicht"],fr:["Couper","Supprimer","Annuler","Rétablir","Aimant","Image+son","Texte","Plein écran","+ Piste vidéo","+ Piste audio","Édition","Pistes","Éléments","Affichage"],es:["Dividir","Eliminar","Deshacer","Rehacer","Imán","Imagen+audio","Texto","Pantalla completa","+ Pista de vídeo","+ Pista de audio","Edición","Pistas","Elementos","Vista"]};
 for(const l in NC){const k=["cSplit","cDel","cUndo","cRedo","cMag","cLink","cText","cFs","cTV","cTA","gEdit","gTracks","gElem","gView"];k.forEach((x,i)=>L[l][x]=NC[l][i])}
@@ -1102,7 +1119,13 @@ function placeSel(){const c=T.sel;if(!c||!T.clips.includes(c)||!c.bb||c.k==="a"|
  const r=cvs.getBoundingClientRect(),p=cwr.getBoundingClientRect(),k=r.width/T.W;ov.style.display="block";ov.style.left=(r.left-p.left+c.bb.x*k)+"px";ov.style.top=(r.top-p.top+c.bb.y*k)+"px";ov.style.width=c.bb.w*k+"px";ov.style.height=c.bb.h*k+"px"}
 const hit=(x,y)=>{for(const k of T.tracks){if(k.t==="a"||k.off)continue;const c=T.clips.find(c=>c.tr===k.id&&T.t>=c.start&&T.t<c.start+c.dur);if(c&&c.bb&&x>=c.bb.x&&x<=c.bb.x+c.bb.w&&y>=c.bb.y&&y<=c.bb.y+c.bb.h)return c}return null};
 function pick(c){T.ms.clear();if(c)T.ms.add(c.id);T.sel=c;$$(".clip.sel").forEach(x=>x.classList.remove("sel"));if(c&&c.dom)c.dom.classList.add("sel");showInsp();T.ver++}
-cwr.onpointerdown=e=>{if(fsOn()||T.busy)return;e.stopPropagation();const r=cvs.getBoundingClientRect(),k=T.W/r.width,hd=e.target.closest&&e.target.closest(".h");
+function cropDrag(e,p){const c=T.sel,pre=hSnap(),r=cvs.getBoundingClientRect(),k=T.W/r.width;cwr.setPointerCapture(e.pointerId);
+ cwr.onpointermove=ev=>{const fb=c.fb;if(!fb)return;const X=(ev.clientX-r.left)*k,Y=(ev.clientY-r.top)*k,a=-(c.an||0)*Math.PI/180,dx=X-fb.mx,dy=Y-fb.my,lx=(dx*Math.cos(a)-dy*Math.sin(a))*(c.flx||1),ly=(dx*Math.sin(a)+dy*Math.cos(a))*(c.fly||1),u=(lx+fb.w/2)/fb.w*100,v=(ly+fb.h/2)/fb.h*100,cr=(c.cr||[0,0,0,0]).slice();
+  if(p.includes("l"))cr[0]=cl(u,0,95-cr[2]);if(p.includes("r"))cr[2]=cl(100-u,0,95-cr[0]);if(p.includes("t"))cr[1]=cl(v,0,95-cr[3]);if(p.includes("b"))cr[3]=cl(100-v,0,95-cr[1]);
+  c.cr=cr;T.ver++;syncImg(c)};
+ cwr.onpointerup=cwr.onpointercancel=()=>{cwr.onpointermove=cwr.onpointerup=cwr.onpointercancel=null;if(hSnap()!==pre)hPush(pre);persist()}}
+cwr.onpointerdown=e=>{if(fsOn()||T.busy)return;e.stopPropagation();
+ {const chd=e.target.closest&&e.target.closest(".ch");if(chd&&T.sel&&T.sel.fb){cropDrag(e,chd.dataset.p);return}}const r=cvs.getBoundingClientRect(),k=T.W/r.width,hd=e.target.closest&&e.target.closest(".h");
  const c=hd?T.sel:hit((e.clientX-r.left)*k,(e.clientY-r.top)*k);if(!c||!c.bb){pick(null);return}if(c!==T.sel)pick(c);
  const pre=hSnap(),x0=e.clientX,y0=e.clientY,px=c.px,py=c.py,sz=c.sz,sc=c.sc,bb0=c.bb?{...c.bb}:null,th=8*k,cx=r.left+(c.bb.x+c.bb.w/2)/k,cy=r.top+(c.bb.y+c.bb.h/2)/k,d0=Math.hypot(e.clientX-cx,e.clientY-cy)||1;
  cwr.setPointerCapture(e.pointerId);
@@ -1118,6 +1141,30 @@ cwr.onpointerdown=e=>{if(fsOn()||T.busy)return;e.stopPropagation();const r=cvs.g
  cwr.onpointerup=cwr.onpointercancel=()=>{cwr.onpointermove=cwr.onpointerup=cwr.onpointercancel=null;if(hSnap()!==pre)hPush(pre);persist()}};
 cwr.ondblclick=()=>{if(T.sel&&T.sel.k==="x"){dockTab("dP");setTimeout(()=>$("#iTx").focus(),50)}};
 $$("#dtabs button")[1].addEventListener("click",()=>showInsp());
+/* vágás-mód (metszet ikon): a kijelölt kép/videó széleinek húzásával vágható */
+{const cH=document.createElement("div");cH.id="cropH";cH.innerHTML=["tl","t","tr","r","br","b","bl","l"].map(p=>'<i class="ch" data-p="'+p+'"></i>').join("");cwr.append(cH)}
+T.crop=false;$("#bCrop").onclick=()=>{T.crop=!T.crop;$("#bCrop").classList.toggle("on",T.crop);placeSel()};
+function posCrop(){const hs=$$("#cropH .ch"),c=T.sel;if(!T.crop||!c||!c.fb||c.k==="a"||c.k==="x"||!T.clips.includes(c)||fsOn()||ov.style.display==="none"){hs.forEach(h=>h.style.display="none");return}
+ const r=cvs.getBoundingClientRect(),p=cwr.getBoundingClientRect(),k=r.width/T.W,fb=c.fb,cr=c.cr||NOCR,x0=fb.x+fb.w*cr[0]/100,x1=fb.x+fb.w*(1-cr[2]/100),y0=fb.y+fb.h*cr[1]/100,y1=fb.y+fb.h*(1-cr[3]/100),xm=(x0+x1)/2,ym=(y0+y1)/2,P={tl:[x0,y0],t:[xm,y0],tr:[x1,y0],r:[x1,ym],br:[x1,y1],b:[xm,y1],bl:[x0,y1],l:[x0,ym]},a=(c.an||0)*Math.PI/180,co=Math.cos(a),si=Math.sin(a),fx=c.flx||1,fy=c.fly||1;
+ hs.forEach(h=>{const q=P[h.dataset.p],dx=(q[0]-fb.mx)*fx,dy=(q[1]-fb.my)*fy,X=fb.mx+dx*co-dy*si,Y=fb.my+dx*si+dy*co;h.style.display="block";h.style.left=(r.left-p.left+X*k)+"px";h.style.top=(r.top-p.top+Y*k)+"px"})}
+{const _ps=placeSel;placeSel=function(){_ps();posCrop()}}
+/* Effektek: Videó FX, Áttűnések, Audió */
+{const mkP=(id,on)=>{const d=document.createElement("div");d.className="fp"+(on?" on":"");d.id=id;return d},V=mkP("fxV",true),X=mkP("fxX"),A=mkP("fxA");$("#fxT").before(V,X);$("#fxT").after(A);
+ const lab=(g,k)=>{const l=document.createElement("label");l.dataset.g=g;l.dataset.k=k;return l},btn=(g,k,fn)=>{const b=document.createElement("button");b.className="ib";const sp=document.createElement("span");sp.dataset.g=g;sp.dataset.k=k;b.append(sp);b.onclick=fn;return b};
+ const FXD={vg:0,px:0,gr:0};
+ const PRE=[{f:[100,100,100,0,100,0]},{f:[100,100,100,0,0,100]},{f:[105,115,160,0,0,0]},{f:[95,110,60,0,20,60],vg:60,gr:40}],br=document.createElement("div");br.className="row";br.style.flexWrap="wrap";
+ PRE.forEach((p,i)=>br.append(btn("vxL",i,()=>imgAct(c=>{c.f=p.f.slice();if(p.vg!=null)c.vx=Object.assign({},FXD,c.vx||{},{vg:p.vg,gr:p.gr})},false))));V.append(br);
+ const sl=(par,g,k,id,max,fn)=>{const r=document.createElement("div");r.className="row";const i=document.createElement("input");i.type="range";i.id=id;i.min=0;i.max=max;i.oninput=()=>imgAct(c=>fn(c,+i.value),true);r.append(lab(g,k),i);par.append(r)};
+ [["vg",4],["px",5],["gr",6]].forEach(([key,k])=>sl(V,"vxL",k,"vx_"+key,100,(c,v)=>{c.vx=Object.assign({},FXD,c.vx||{});c.vx[key]=v}));
+ {const r=document.createElement("div");r.className="row";r.append(btn("vxL",7,()=>imgAct(c=>{c.f=undefined;c.vx=undefined},false)));V.append(r)}
+ const TYP=["none","fade","slideL","slideR","slideU","slideD","zoom","wipeL","wipeR"],dur=()=>+$("#trD").value;
+ const selT=(id,k,key)=>{const r=document.createElement("div");r.className="row";const s2=document.createElement("select");s2.id=id;TYP.forEach((v,j)=>{const o=document.createElement("option");o.value=v;o.dataset.g="trL";o.dataset.k=3+j;s2.append(o)});s2.onchange=()=>imgAct(c=>{c[key]=s2.value==="none"?undefined:{t:s2.value,d:dur()}},false);r.append(lab("trL",k),s2);X.append(r)};
+ selT("trI",0,"ti");selT("trO",1,"to");
+ {const r=document.createElement("div");r.className="row";const i=document.createElement("input");i.type="range";i.id="trD";i.min=.2;i.max=3;i.step=.1;i.value=1;i.oninput=()=>imgAct(c=>{if(c.ti)c.ti=Object.assign({},c.ti,{d:dur()});if(c.to)c.to=Object.assign({},c.to,{d:dur()})},true);r.append(lab("trL",2),i);X.append(r)}
+ const aAct=fn=>{const L=selGroup().filter(c=>c.k==="a");if(!L.length){toast(t("auL").split("|")[4]);return}const s0=hSnap();L.forEach(fn);hPush(s0);T.ver++;persist();buildTL()};
+ [["fdi",0,c=>{c.fdi=Math.min(1,c.dur)}],["fdo",1,c=>{c.fdo=Math.min(1,c.dur)}],["m",2,c=>{c.vl=0}],["u",3,c=>{c.vl=100}]].forEach(([n,k,f])=>{const r=document.createElement("div");r.className="row";r.append(btn("auL",k,()=>aAct(f)));A.append(r)});
+ window.fxSync=c=>{if(!c||!$("#trI"))return;$("#trI").value=c.ti?c.ti.t:"none";$("#trO").value=c.to?c.to.t:"none";const d=(c.ti||c.to||{}).d;if(d)$("#trD").value=d;const v=Object.assign({},FXD,c.vx||{});for(const k in FXD)$("#vx_"+k).value=v[k]};
+ window.fxLbl2=()=>{$$("[data-g]").forEach(e=>{e.textContent=(t(e.dataset.g).split("|")[+e.dataset.k]||"")})};fxLbl2()}
 $("#bXStop").onclick=()=>{T.xAbort=true;if(T.play)stop()};
 $("#bNew").onclick=async()=>{if(!confirm(t("pNewQ")))return;ready=true;stop();clearWcs();T.clips.forEach(c=>{if(c.el){c.el.pause();c.el.removeAttribute("src");c.el.load()}});Object.values(T.media).forEach(m=>URL.revokeObjectURL(m.url));
  T.clips=[];T.media={};T.sel=null;T.t=0;initTracks();$("#pn").value="";H.u=[];H.r=[];hBtn();setSize(1280,720);saved.clear();if(DB.db)await DB.clr();buildTL();persist()};
@@ -1196,7 +1243,7 @@ function fxDraw(gx,im,rt,x,y,dw,dh,sc,c){const k=Math.min(1,(sc>=1?1280:640)/Mat
  if(rt){FXG.save();FXG.translate(tw/2,th/2);FXG.rotate(rt*Math.PI/180);const a=rt%180?th:tw,b=rt%180?tw:th;FXG.drawImage(im,-a/2,-b/2,a,b);FXG.restore()}else FXG.drawImage(im,0,0,tw,th);
  const id=FXG.getImageData(0,0,tw,th);keyBg(id.data,tw,th,c.fx.bt||48,c.fx.sm!==false);FXG.putImageData(id,0,0);gx.drawImage(FXC,x,y,dw,dh)}
 function fxLbl(){const sp=$("#fxApply span");if(sp)sp.textContent=t("fxApp")+" ("+COST.x+" "+({hu:"token",en:"tokens",de:"Token",fr:"jetons",es:"tokens"}[lang]||"tokens")+")"}
-{const _a=applyLang;applyLang=function(){_a.apply(this,arguments);fxLbl();inspLbl()}}
+{const _a=applyLang;applyLang=function(){_a.apply(this,arguments);fxLbl();inspLbl();if(window.fxLbl2)window.fxLbl2()}}
 const fxTargets=()=>selGroup().filter(c=>c.k==="v"||c.k==="i");
 $("#fxApply").onclick=()=>{const L=fxTargets();if(!L.length){toast(t("fxNone"));return}if(blocked())return;if(bal()<COST.x){open("#mTok");return}
  const s0=hSnap();if(!spend(COST.x))return;L.forEach(c=>c.fx={bg:1,bt:+$("#fxTol").value,sm:$("#fxSm").checked});hPush(s0);T.ver++;buildTL()};

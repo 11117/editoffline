@@ -35,7 +35,9 @@ film:"<rect x='3' y='4' width='18' height='16' rx='2'/><path d='M3 9h18M3 15h18M
 text:"<path d='M5 6V4h14v2M12 4v16M9 20h6'/>",
 export:"<path d='M12 3v12M7 8l5-5 5 5M4 17v3h16v-3'/>",
 save:"<path d='M12 3v12M7 10l5 5 5-5M4 20h16'/>",
-open:"<path d='M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z'/>"};
+open:"<path d='M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z'/>",
+crop:"<path d='M6 2v14a2 2 0 002 2h14M18 22V8a2 2 0 00-2-2H2'/>",
+music:"<path d='M9 18V5l11-2v13'/><circle cx='6' cy='18' r='3'/><circle cx='17' cy='16' r='3'/>"};
  const sym=Object.keys(I).filter(k=>!document.getElementById("i-"+k)).map(k=>"<symbol id='i-"+k+"' viewBox='0 0 24 24'>"+I[k]+"</symbol>").join("");
  const w=document.createElement("div");w.innerHTML="<svg width='0' height='0' style='position:absolute' aria-hidden='true'><defs>"+sym+"</defs></svg>";document.body.prepend(w.firstChild);
  const st=document.createElement("style");st.textContent=".i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.2em}button .i{margin-right:.35em}button .i:only-child,.ib .i{margin:0}.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}\
@@ -58,4 +60,8 @@ open:"<path d='M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-
  /* Android (Chrome): az első érintésre teljes képernyő, így eltűnik a címsor; ha a felhasználó kilép belőle, nem kérjük újra */
  if(/Android/i.test(navigator.userAgent)&&mob()){const fr=()=>{try{if(document.fullscreenElement||sessionStorage.getItem("cs.nofs"))return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f){const p=f.call(d,{navigationUI:"hide"});if(p&&p.catch)p.catch(()=>{})}}catch(e){}};
   document.addEventListener("pointerup",fr,{once:true,passive:true});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement)sessionStorage.setItem("cs.nofs","1")}catch(e){}})}
- addEventListener("load",()=>{center();nudge()});document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".seg button"))setTimeout(center,350)});setTimeout(center,200)})();
+ /* iPhone/iPad Safari: ha az oldal nem görgethető (app-szerű elrendezés), a dokumentumot 120 px-szel görgethetővé tesszük, a tartalom fix marad; egy húzás/kis görgetés összecsukja a címsort/eszköztárat */
+ const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const iosBar=()=>{if(!IOS||navigator.standalone||!mob())return;if(document.documentElement.scrollHeight-innerHeight>8)return;const z=document.createElement("style");z.textContent="html.iosbar{overflow-y:auto!important;overflow-x:hidden!important;height:auto!important;min-height:100%!important}html.iosbar::after{content:'';display:block;height:120px}html.iosbar body{position:fixed!important;top:0;left:0;right:0;width:100%;height:100dvh!important}";document.head.appendChild(z);document.documentElement.classList.add("iosbar");
+  const go=()=>{if(scrollY<40)scrollTo(0,60)};setTimeout(go,300);setTimeout(go,1200);addEventListener("orientationchange",()=>setTimeout(go,500));document.addEventListener("touchend",()=>{if(scrollY<20)setTimeout(go,50)},{passive:true})};
+ addEventListener("load",()=>{center();nudge();iosBar()});document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest(".seg button"))setTimeout(center,350)});setTimeout(center,200)})();
